@@ -29,7 +29,7 @@ const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 await document.fonts.load('600 100px Geologica', 'AI');
 
 /* Ноутбук */
-const lap = new THREE.Group(); lap.position.set(-0.35, 0, 0.2); lap.rotation.y = 0.24; scene.add(lap);
+const lap = new THREE.Group(); lap.position.set(-0.3, -0.1, 0.2); lap.rotation.y = 0.24; lap.scale.setScalar(1.22); scene.add(lap);
 const metal = new THREE.MeshStandardMaterial({ color: 0x8b98a5, metalness: 0.92, roughness: 0.34 });
 const dark = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.4, roughness: 0.55 });
 const LW = 4.3, LD = 2.8;
@@ -64,12 +64,12 @@ const tile = async (name, col, s, x, y, z, rx, ry, rz) => {
   const edge = tex(1024, 1024, (g, w) => { const l = g.createLinearGradient(0, 0, w, w); l.addColorStop(0, 'rgba(190,255,214,.95)'); l.addColorStop(0.45, 'rgba(111,245,155,.16)'); l.addColorStop(1, 'rgba(111,245,155,.7)'); g.strokeStyle = l; g.lineWidth = 9; rr(g, 26, 26, w - 52, w - 52, 104); g.stroke(); });
   add(plane(s, s, edge), t, 0, 0, 0.103); add(plane(s * 0.86, s * 0.86, await icon(name, col)), t, 0, 0, 0.125);
 };
-await tile('bot', '#6ff59b', 1.12, -2.95, 2.95, 0.1, 0.06, 0.36, 0.07);
-await tile('code', '#5cc8f5', 1.02, -3.75, 1.42, 0.7, 0.03, 0.42, -0.05);
-await tile('chart', '#ffcf5c', 1.16, 2.35, 0.82, 1.7, 0.0, -0.3, -0.06);
+await tile('bot', '#6ff59b', 1.22, -3.05, 3.2, 0.1, 0.06, 0.36, 0.07);
+await tile('code', '#5cc8f5', 1.12, -3.7, 1.42, 0.9, 0.03, 0.42, -0.05);
+await tile('chart', '#ffcf5c', 1.3, 2.45, 0.85, 1.9, 0.0, -0.3, -0.06);
 
 /* Мозг: точки на складчатой поверхности и связи между соседями */
-const brain = new THREE.Group(); brain.rotation.set(0.1, -0.5, 0.05); brain.scale.setScalar(1.02); add(brain, scene, 3.45, 2.72, -0.4);
+const brain = new THREE.Group(); brain.rotation.set(0.1, -0.5, 0.05); brain.scale.setScalar(1.12); add(brain, scene, 3.62, 2.75, -0.8);
 const pts = [];
 const fold = (x, y, z) => 1 + 0.055 * Math.sin(7 * x + 3 * Math.sin(4 * y)) * Math.cos(6 * y + 2.5 * Math.sin(5 * z)) + 0.03 * Math.sin(11 * z + 5 * x);
 const N = 640;

@@ -2,7 +2,7 @@
   color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
   --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1.0625rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --color-error: #ff8a80; --color-success: #6ff59b;
@@ -18,8 +18,9 @@
   --cat-1: #0f3446; --cat-2: #12402a; --cat-3: #33214d; --cat-4: #443613; --cat-5: #472a14; --cat-6: #1c2c55; --cat-7: #4a1f2b;
   --ico-1: #5cc8f5; --ico-2: #6ff59b; --ico-3: #c792ff; --ico-4: #ffcf5c; --ico-5: #ff9f5c; --ico-6: #7da2ff; --ico-7: #ff8fa3;
   --color-star: #ffc83d; --color-glow: rgba(47, 214, 122, 0.22); --color-clear: rgba(8, 14, 21, 0);
-  --text-hero: 3.25rem; --text-cat: 0.75rem;
+  --text-hero: 3rem; --text-cat: 0.75rem;
   --color-light: #fffdf1; --color-glint: #ffffff;
+  --color-field: #e3e8f0; --color-field-ink: #101820; --color-field-muted: #46525e; --color-field-focus: #0b6b3a;
   --font-display: "Geologica", ui-sans-serif, sans-serif; --font-body: "Onest", ui-sans-serif, sans-serif;
   --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px rgba(31, 51, 42, 0.08), 0 24px 48px -24px rgba(10, 85, 61, 0.35);
