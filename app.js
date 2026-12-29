@@ -15,7 +15,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 let back = '', pend = null; // pend: заказ, который ждёт входа
 const dev = id => S.devs.find(d => d.id === id), proj = id => S.projects.find(p => p.id === id), deal = id => S.deals.find(d => d.id === id), serv = id => S.services.find(s => s.id === id);
 const revs = id => S.deals.filter(x => x.dev === id && x.review);
-const stars = id => { const l = revs(id), r = rating(l.map(x => x.review)); return r === null ? '<span class="quiet">Пока без отзывов</span>' : `<span class="rate"><b>${r.toLocaleString('ru-RU', { minimumFractionDigits: 1 })}</b> из 5, ${pl(l.length, 'отзыв', 'отзыва', 'отзывов')}</span>`; };
+/* ico объявлен ниже и вызывается уже после загрузки */
+const stars = id => { const l = revs(id), r = rating(l.map(x => x.review)); return r === null ? '<span class="quiet">Пока без отзывов</span>' : `<span class="rate">${ico('star')}<b>${r.toLocaleString('ru-RU', { minimumFractionDigits: 1 })}</b> из 5, ${pl(l.length, 'отзыв', 'отзыва', 'отзывов')}</span>`; };
 const asItem = s => Object.assign({}, s, { text: s.gets.join(' ') });
 const devItem = d => Object.assign({}, d, { title: d.name + ' ' + d.role, text: d.about + ' ' + d.cases.map(c => c.t).join(' '), cat: '' });
 const say = t => { $('#live').textContent = ''; setTimeout(() => { $('#live').textContent = t; }, 50); };
@@ -29,6 +30,8 @@ const flags = p => [p.junior && 'Подходит начинающим', p.pilot
 const empty = (t, more) => `<div class="empty"><p><b>${t}</b></p>${more}</div>`;
 
 /* Витрина */
+const ico = n => `<svg class="ico" aria-hidden="true"><use href="#i-${n}" xlink:href="#i-${n}"></use></svg>`;
+const ICONS = { 'Telegram Mini App': 'smartphone', 'Telegram-бот': 'bot', 'AI-ассистент': 'brain-circuit', 'Автоматизация': 'workflow', 'Парсинг и данные': 'chart-column', 'Веб-сервис': 'panels-top-left', 'Сайт': 'code-xml' };
 const catNo = c => Object.keys(CATS).indexOf(c) + 1;
 const ava = d => `<span class="ava cat${S.devs.indexOf(d) % 7 + 1}" aria-hidden="true">${esc(d.name[0])}</span>`;
 const who = d => `<div class="who">${ava(d)}<div><p>${esc(d.name)}</p><p>${stars(d.id)}</p></div></div>`;
@@ -48,31 +51,40 @@ const projRow = p => { const n = S.responses.filter(r => r.p === p.id).length; r
     <p class="row__n"><b>${rub(p.budget)}</b> ${dn(p.days)}<br>${n ? pl(n, 'отклик', 'отклика', 'откликов') : 'Нет откликов'}</p>${S.role === 'dev' ? matchBox(match(dev('me').stack, p.stack)) : chips(p.stack)}</li>`; };
 const devRow = d => `<li class="row row--dev"><div class="who">${ava(d)}<div><h2><a href="#dev-${d.id}">${esc(d.name)}</a></h2><p>${esc(d.role)}</p><p>${stars(d.id)}</p></div></div><div><p>${esc(d.about)}</p>${chips(d.stack)}</div><p class="row__n"><b>${rub(d.rate)}</b> в час</p></li>`;
 const opts = (list, cur) => list.map(o => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('');
-const liveCard = t => {
-  if (t.trim().length < 15) return '<h2>Черновик ТЗ</h2><p class="quiet">Напишите пару слов о задаче, и поля заполнятся сами.</p>';
-  const d = buildBrief(t), r = (k, n, v) => `<div><dt>${n}</dt><dd>${v}<small class="src--${d.from[k]}">${{ text: 'из текста', guess: 'предположение', mixed: 'из текста и предположение' }[d.from[k]]}</small></dd></div>`;
-  return `<h2>${esc(d.title)}</h2><dl>${r('cat', 'Категория', d.cat)}${r('stack', 'Стек', chips(d.stack))}${r('days', 'Срок', dn(d.days))}${r('budget', 'Бюджет', rub(d.budget))}</dl>`;
+const liveCard = (t, cat) => {
+  if (t.trim().length < 15) return '';
+  const d = buildBrief(t), r = (k, n, v) => `<div><dt>${n}</dt><dd>${v} <small>${d.from[k] === 'text' ? '' : 'предположение'}</small></dd></div>`;
+  return `<dl class="live">${cat ? '' : r('cat', 'Категория', d.cat)}${r('days', 'Срок', dn(d.days))}${r('budget', 'Бюджет', rub(d.budget))}</dl>${chips(d.stack)}`;
 };
-const FLOW = [['Задача', 'Вы описываете её словами или выбираете готовую услугу.'], ['Исполнитель', 'Сравниваете отклики по стеку, кейсам и отзывам.'], ['Резерв', 'Оплата этапа ждёт на площадке, пока идёт работа.'], ['Приёмка', 'Принимаете результат, и деньги уходят исполнителю.']];
+const FLOW = [['Задача', 'Описываете словами или выбираете готовую услугу.'], ['Исполнитель', 'Сравниваете отклики по стеку, кейсам и отзывам.'], ['Резерв', 'Оплата этапа ждёт на площадке, пока идёт работа.'], ['Приёмка', 'Принимаете результат, и деньги уходят исполнителю.']];
+const ticks = l => l.map(t => `<li>${ico('circle-check')}${t}</li>`).join('');
+const homeDev = d => `<li class="line-card dev"><div class="who">${ava(d)}<div><h3><a href="#dev-${d.id}">${esc(d.name)}</a></h3><p>${stars(d.id)}</p></div></div>${chips(d.stack.slice(0, 3))}<p class="dev__r"><b>${rub(d.rate)}</b>/ч</p><a class="btn btn--line" href="#dev-${d.id}" aria-label="Профиль: ${esc(d.name)}">Профиль</a></li>`;
+const homeProj = p => { const n = S.responses.filter(r => r.p === p.id).length; return `<li class="line-card pro"><span class="tile cat${catNo(p.cat)}">${ico(ICONS[p.cat])}</span><div><h3><a href="#project-${p.id}">${esc(p.title)}</a></h3><p class="quiet">${esc(p.cat)}</p></div><p class="dev__r"><b>${rub(p.budget)}</b><br><span class="quiet">${dn(p.days)}</span></p>${S.role === 'dev' ? (m => `<p class="pill ${m.pct ? '' : 'pill--none'}">${m.pct}% стека</p>`)(match(dev('me').stack, p.stack)) : `<p class="pill ${n ? '' : 'pill--new'}">${n ? pl(n, 'отклик', 'отклика', 'откликов') : 'Ждёт откликов'}</p>`}</li>`; };
 const viewHome = () => {
   const open = S.projects.filter(p => p.status === 'open'), cl = S.role === 'client', me = dev('me');
   const best = open.slice().sort((a, b) => match(me.stack, b.stack).have.length - match(me.stack, a.stack).have.length)[0];
-  const task = S.task || EX[0];
-  const sec = (h, body, href, more) => `<section class="container"><div class="head"><h2>${h}</h2>${href ? `<a href="#${href}">${more}</a>` : ''}</div>${body}</section>`;
+  const sec = (h, body, href, more) => `<section><div class="head"><h2>${h}</h2><a href="#${href}">${more}${ico('arrow-right')}</a></div>${body}</section>`;
   const sv = sec('Готовые услуги с фиксированной ценой', `<ul class="cards">${S.services.slice(0, 6).map(card).join('')}</ul>`, 'services', 'Все услуги');
-  const pr = sec('Свежие проекты', `<ul class="rows">${open.slice(0, 4).map(projRow).join('')}</ul>`, 'projects', 'Все проекты');
-  const fr = sec('Фрилансеры', `<ul class="rows">${S.devs.filter(d => d.id !== 'me').slice(0, 3).map(devRow).join('')}</ul>`, 'devs', 'Все фрилансеры');
-  const find = `<form class="find" id="f-home" role="search"><label class="visually-hidden" for="hq">Что искать</label><input id="hq" type="search" autocomplete="off" value="${esc(S.hq)}" placeholder="бот для записи клиентов"><label class="visually-hidden" for="hwhere">Где искать</label><select id="hwhere">${opts([['services', 'Услуги'], ['projects', 'Проекты'], ['devs', 'Фрилансеры']], cl ? S.hwhere : 'projects')}</select><button class="btn ${cl ? '' : 'btn--deep'}" type="submit">Найти</button></form>`;
-  const hero = cl ? `<div><h1>Опишите задачу, получите ТЗ</h1><p class="lead">AI-разработчики откликнутся с ценой и сроком.</p>
-      <form id="f-hero"><label class="visually-hidden" for="hero-task">Опишите задачу</label><textarea id="hero-task" rows="4" maxlength="3000">${esc(task)}</textarea><button class="btn btn--deep" type="submit">Продолжить с этим ТЗ</button></form></div>
-      <div class="live" id="live-card">${liveCard(task)}</div>`
-    : `<div><h1>Заказы, где ваш стек подходит</h1><p class="lead">Сразу видно, сколько стека проекта вы уже знаете.</p>${find}</div>
-      ${best ? `<div class="live"><h2><a href="#project-${best.id}">${esc(best.title)}</a></h2><p class="live__p"><b>${rub(best.budget)}</b> ${dn(best.days)}</p><p>${esc(best.text)}</p>${matchBox(match(me.stack, best.stack))}</div>` : ''}`;
-  const last = cl ? ['new', 'Своя задача', 'Опишите, что нужно'] : ['addservice', 'Своя услуга', 'Выставьте с ценой'];
-  return `<div class="hero"><div class="container hero__in">${hero}</div></div>${cl ? `<div class="strip"><div class="container strip__in"><p>Или найдите готовое</p>${find}</div></div>` : ''}
-  ${sec('Категории', `<ul class="cats">${Object.keys(CATS).map(c => `<li><button type="button" class="cat cat${catNo(c)}" data-act="cat" data-c="${c}"><b>${c}</b><span>${pl(S.services.filter(s => s.cat === c).length, 'услуга', 'услуги', 'услуг')}, ${pl(open.filter(p => p.cat === c).length, 'проект', 'проекта', 'проектов')}</span></button></li>`).join('')}<li><a class="cat cat--own" href="#${last[0]}"><b>${last[1]}</b><span>${last[2]}</span></a></li></ul>`)}
-  ${cl ? sv + fr : pr + sv}
-  <section class="flow"><div class="container"><h2>Деньги уходят исполнителю только после приёмки</h2><ol>${FLOW.map(f => `<li><h3>${f[0]}</h3><p>${f[1]}</p></li>`).join('')}</ol></div></section>${cl ? pr : ''}`;
+  const pr = sec('Последние проекты', `<ul class="stack">${open.slice(0, 5).map(homeProj).join('')}</ul>`, 'projects', 'Все проекты');
+  const fr = sec('Фрилансеры', `<ul class="stack">${S.devs.filter(d => d.id !== 'me').slice(0, 4).map(homeDev).join('')}</ul>`, 'devs', 'Все фрилансеры');
+  const hero = cl ? `<h1>Опишите задачу, <span>получите ТЗ</span></h1><p class="lead">AI-разработчики откликнутся с ценой и сроком</p>
+      <ul class="ticks">${ticks(['ТЗ из ваших слов', 'Оплата после приёмки'])}</ul>
+      <form class="bigform" id="f-hero"><label class="visually-hidden" for="hero-task">Опишите задачу</label><textarea id="hero-task" rows="2" maxlength="3000" placeholder="Например: бот в Telegram для записи клиентов, срок 2 недели">${esc(S.task || '')}</textarea><button class="btn btn--main" type="submit">Разместить проект${ico('arrow-right')}</button></form>`
+    : `<h1>Найдите заказ <span>под свой стек</span></h1><p class="lead">Сразу видно, сколько технологий проекта вы знаете</p>
+      <ul class="ticks">${ticks(['Оплата в резерве', 'Есть задачи для начинающих'])}</ul>
+      <form class="bigform" id="f-home" role="search"><label class="visually-hidden" for="hq">Какую работу ищете</label><input id="hq" type="search" autocomplete="off" value="${esc(S.hq)}" placeholder="Например: боты для записи с оплатой"><button class="btn btn--main" type="submit">Найти проект${ico('arrow-right')}</button></form>`;
+  const quick = cl ? `<form class="panel" id="f-quick"><h2>Быстрое размещение</h2><p class="quiet">Поля ТЗ заполнятся, пока вы пишете</p>
+      <label class="visually-hidden" for="quick-cat">Категория</label><select id="quick-cat"><option value="">Категория из текста</option>${Object.keys(CATS).map(c => `<option>${c}</option>`).join('')}</select>
+      <label class="visually-hidden" for="quick-task">Опишите задачу</label><textarea id="quick-task" rows="4" maxlength="3000" placeholder="Опишите задачу">${esc(S.task || '')}</textarea>
+      <div id="live-card">${liveCard(S.task || '')}</div><p class="err" id="quick-e" role="alert"></p><button class="btn btn--line" type="submit">Проверить и опубликовать</button></form>`
+    : best ? `<div class="panel"><h2>Ближе всего к вам</h2><h3><a href="#project-${best.id}">${esc(best.title)}</a></h3><p class="live__p"><b>${rub(best.budget)}</b> ${dn(best.days)}</p>${matchBox(match(me.stack, best.stack))}<a class="btn btn--line" href="#project-${best.id}">Открыть проект</a></div>` : '';
+  const last = cl ? ['new', 'Своя задача'] : ['addservice', 'Своя услуга'];
+  return `<div class="hero"><img src="img/hero.jpg" width="1270" height="636" alt=""><div class="container hero__in">${hero}</div></div>
+  <div class="container"><section class="catbar"><div><h2>Категории</h2><p class="quiet">Выберите направление</p></div><ul>${Object.keys(CATS).map(c => `<li><button type="button" class="cat ic${catNo(c)}" data-act="cat" data-c="${c}">${ico(ICONS[c])}<span>${c}</span></button></li>`).join('')}<li><a class="cat" href="#${last[0]}">${ico('plus')}<span>${last[1]}</span></a></li></ul></section>
+  <div class="cols"><div>${cl ? sv + fr + pr : pr + sv}</div>
+    <aside>${quick}
+      <section class="panel why"><h2>Почему AI Freelancer</h2><ul class="ticks">${ticks(['Только AI-разработчики', 'Отзывы после сделок', 'Оплата через резерв', 'Пилот перед работой'])}</ul><img src="img/hand.png" width="390" height="438" alt=""></section>
+      <section class="panel"><h2>Как это работает</h2><ol class="how">${FLOW.map(f => `<li><h3>${f[0]}</h3><p>${f[1]}</p></li>`).join('')}</ol></section></aside></div></div>`;
 };
 
 /* Услуги */
@@ -320,10 +332,12 @@ document.addEventListener('submit', e => {
     const t = $('#hero-task').value.trim();
     if (t.length < 15) return $('#hero-task').focus();
     S.task = t; S.draft = buildBrief(t); go('new');
+  } else if (f.id === 'f-quick') {
+    const t = $('#quick-task').value.trim(), c = $('#quick-cat').value;
+    if (t.length < 15) return fail('#quick-e', 'Напишите хотя бы одно предложение: что сделать и для кого.', '#quick-task');
+    S.task = t; S.draft = buildBrief(t); if (c) { S.draft.cat = c; S.draft.from.cat = 'you'; } go('new');
   } else if (f.id === 'f-home') {
-    const w = $('#hwhere').value; S.hq = $('#hq').value; S.hwhere = w;
-    if (w === 'services') Object.assign(S, { sq: S.hq, scat: '', smax: '' }); else if (w === 'devs') S.devQ = S.hq; else Object.assign(S, { q: S.hq, cat: '', fJunior: false, fPilot: false, fMinor: false });
-    go(w);
+    S.hq = $('#hq').value; Object.assign(S, { q: S.hq, cat: '', fJunior: false, fPilot: false, fMinor: false }); go('projects');
   } else if (f.id === 'f-order') {
     if (S.role === 'client') order(serv(id), picked(serv(id)));
   } else if (f.id === 'f-serv') {
@@ -377,7 +391,10 @@ const paint = () => { $('#list').innerHTML = ({ services: listServices, devs: li
 document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.draft;
   if (t.id === 'task') { S.task = t.value; save(); }
-  if (t.id === 'hero-task') { S.task = t.value; $('#live-card').innerHTML = liveCard(t.value); save(); }
+  if (t.id === 'hero-task' || t.id === 'quick-task') {
+    S.task = t.value; $(t.id === 'hero-task' ? '#quick-task' : '#hero-task').value = t.value;
+    $('#live-card').innerHTML = liveCard(t.value, $('#quick-cat').value); save();
+  }
   if (t.type === 'search' && t.id !== 'hq') { S[t.id] = t.value; paint(); }
   if (k && t.type !== 'checkbox') {
     S.draft[k] = t.type === 'number' ? +t.value : t.value; S.draft.from[k] = 'you'; t.removeAttribute('aria-invalid');
