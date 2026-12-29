@@ -79,11 +79,11 @@ const viewHome = () => {
       <div id="live-card">${liveCard(S.task || '')}</div><p class="err" id="quick-e" role="alert"></p><button class="btn btn--line" type="submit">Проверить и опубликовать</button></form>`
     : best ? `<div class="panel"><h2>Ближе всего к вам</h2><h3><a href="#project-${best.id}">${esc(best.title)}</a></h3><p class="live__p"><b>${rub(best.budget)}</b> ${dn(best.days)}</p>${matchBox(match(me.stack, best.stack))}<a class="btn btn--line" href="#project-${best.id}">Открыть проект</a></div>` : '';
   const last = cl ? ['new', 'Своя задача'] : ['addservice', 'Своя услуга'];
-  return `<div class="hero"><img src="img/hero.jpg" width="1270" height="636" alt=""><div class="container hero__in">${hero}</div></div>
+  return `<div class="hero"><img src="img/hero.jpg" width="2000" height="1000" alt=""><div class="container hero__in">${hero}</div></div>
   <div class="container"><section class="catbar"><div><h2>Категории</h2><p class="quiet">Выберите направление</p></div><ul>${Object.keys(CATS).map(c => `<li><button type="button" class="cat ic${catNo(c)}" data-act="cat" data-c="${c}">${ico(ICONS[c])}<span>${c}</span></button></li>`).join('')}<li><a class="cat" href="#${last[0]}">${ico('plus')}<span>${last[1]}</span></a></li></ul></section>
   <div class="cols"><div>${cl ? sv + fr + pr : pr + sv}</div>
     <aside>${quick}
-      <section class="panel why"><h2>Почему AI Freelancer</h2><ul class="ticks">${ticks(['Только AI-разработчики', 'Отзывы после сделок', 'Оплата через резерв', 'Пилот перед работой'])}</ul><img src="img/hand.png" width="390" height="438" alt=""></section>
+      <section class="panel"><h2>Почему AI Freelancer</h2><ul class="ticks">${ticks(['Только AI-разработчики', 'Отзывы после сделок', 'Оплата через резерв', 'Пилот перед работой'])}</ul></section>
       <section class="panel"><h2>Как это работает</h2><ol class="how">${FLOW.map(f => `<li><h3>${f[0]}</h3><p>${f[1]}</p></li>`).join('')}</ol></section></aside></div></div>`;
 };
 
