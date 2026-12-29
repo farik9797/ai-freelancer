@@ -19,10 +19,11 @@ const revs = id => S.deals.filter(x => x.dev === id && x.review);
 const stars = id => { const l = revs(id), r = rating(l.map(x => x.review)); return r === null ? '<span class="quiet">Пока без отзывов</span>' : `<span class="rate">${ico('star')}<b>${r.toLocaleString('ru-RU', { minimumFractionDigits: 1 })}</b> из 5, ${pl(l.length, 'отзыв', 'отзыва', 'отзывов')}</span>`; };
 const asItem = s => Object.assign({}, s, { text: s.gets.join(' ') });
 const devItem = d => Object.assign({}, d, { title: d.name + ' ' + d.role, text: d.about + ' ' + d.cases.map(c => c.t).join(' '), cat: '' });
-const say = t => { $('#live').textContent = ''; setTimeout(() => { $('#live').textContent = t; }, 50); };
+let hide;
+const say = t => { const l = $('#live'); clearTimeout(hide); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 50); hide = setTimeout(() => { l.textContent = ''; }, 4500); };
 const note = (to, text, link) => S.notes.unshift({ to, text, link });
 const uid = () => Date.now().toString(36);
-const go = h => { if (location.hash === '#' + h) route(); else location.hash = h; };
+const go = h => { fresh = true; if (location.hash === '#' + h) route(); else location.hash = h; };
 
 const chips = tags => `<ul class="chips">${tags.map(t => `<li class="chip">${esc(t)}</li>`).join('')}</ul>`;
 const matchBox = m => `<div class="match"><p class="match__n"><b>${m.pct}%</b> стека</p><ul class="chips">${m.have.map(t => `<li class="chip chip--have">${esc(t)}</li>`).join('')}${m.miss.map(t => `<li class="chip chip--miss"><span class="visually-hidden">Нет: </span>${esc(t)}</li>`).join('')}</ul></div>`;
@@ -69,17 +70,17 @@ const viewHome = () => {
   const fr = sec('Фрилансеры', `<ul class="stack">${S.devs.filter(d => d.id !== 'me').slice(0, 4).map(homeDev).join('')}</ul>`, 'devs', 'Все фрилансеры');
   const hero = cl ? `<h1>Опишите задачу, <span>получите ТЗ</span></h1><p class="lead">AI-разработчики откликнутся с ценой и сроком</p>
       <ul class="ticks">${ticks(['ТЗ из ваших слов', 'Оплата после приёмки'])}</ul>
-      <form class="bigform" id="f-hero"><label class="visually-hidden" for="hero-task">Опишите задачу</label><textarea id="hero-task" rows="2" maxlength="3000" placeholder="Например: бот в Telegram для записи клиентов, срок 2 недели">${esc(S.task || '')}</textarea><button class="btn btn--main" type="submit">Разместить проект${ico('arrow-right')}</button></form>`
+      <form class="bigform" id="f-hero"><label class="visually-hidden" for="hero-task">Опишите задачу</label><textarea id="hero-task" rows="2" maxlength="3000" placeholder="Например: бот в Telegram для записи клиентов, срок 2 недели">${esc(S.task || '')}</textarea><button class="btn btn--main" type="submit">Разместить проект${ico('arrow-right')}</button></form><p class="err" id="hero-e" role="alert"></p>`
     : `<h1>Найдите заказ <span>под свой стек</span></h1><p class="lead">Сразу видно, сколько технологий проекта вы знаете</p>
       <ul class="ticks">${ticks(['Оплата в резерве', 'Есть задачи для начинающих'])}</ul>
       <form class="bigform" id="f-home" role="search"><label class="visually-hidden" for="hq">Какую работу ищете</label><input id="hq" type="search" autocomplete="off" value="${esc(S.hq)}" placeholder="Например: боты для записи с оплатой"><button class="btn btn--main" type="submit">Найти проект${ico('arrow-right')}</button></form>`;
   const quick = cl ? `<form class="panel" id="f-quick"><h2>Быстрое размещение</h2><p class="quiet">Поля ТЗ заполнятся, пока вы пишете</p>
-      <label class="visually-hidden" for="quick-cat">Категория</label><select id="quick-cat"><option value="">Категория из текста</option>${Object.keys(CATS).map(c => `<option>${c}</option>`).join('')}</select>
-      <label class="visually-hidden" for="quick-task">Опишите задачу</label><textarea id="quick-task" rows="4" maxlength="3000" placeholder="Опишите задачу">${esc(S.task || '')}</textarea>
+      <label for="quick-cat">Категория</label><select id="quick-cat"><option value="">Определить по тексту</option>${Object.keys(CATS).map(c => `<option>${c}</option>`).join('')}</select>
+      <label for="quick-task">Задача</label><textarea id="quick-task" rows="4" maxlength="3000" placeholder="Что сделать и для кого">${esc(S.task || '')}</textarea>
       <div id="live-card">${liveCard(S.task || '')}</div><p class="err" id="quick-e" role="alert"></p><button class="btn btn--line" type="submit">Проверить и опубликовать</button></form>`
     : best ? `<div class="panel"><h2>Ближе всего к вам</h2><h3><a href="#project-${best.id}">${esc(best.title)}</a></h3><p class="live__p"><b>${rub(best.budget)}</b> ${dn(best.days)}</p>${matchBox(match(me.stack, best.stack))}<a class="btn btn--line" href="#project-${best.id}">Открыть проект</a></div>` : '';
   const last = cl ? ['new', 'Своя задача'] : ['addservice', 'Своя услуга'];
-  return `<div class="hero"><img src="img/hero.jpg" width="2000" height="1000" alt=""><div class="container hero__in">${hero}</div></div>
+  return `<div class="hero"><picture><source srcset="img/hero.webp" type="image/webp"><img src="img/hero.jpg" width="2000" height="1000" alt="" fetchpriority="high"></picture><div class="container hero__in">${hero}</div></div>
   <div class="container"><section class="catbar"><div><h2>Категории</h2><p class="quiet">Выберите направление</p></div><ul>${Object.keys(CATS).map(c => `<li><button type="button" class="cat ic${catNo(c)}" data-act="cat" data-c="${c}">${ico(ICONS[c])}<span>${c}</span></button></li>`).join('')}<li><a class="cat" href="#${last[0]}">${ico('plus')}<span>${last[1]}</span></a></li></ul></section>
   <div class="cols"><div>${cl ? sv + fr + pr : pr + sv}</div>
     <aside>${quick}
@@ -93,7 +94,7 @@ const listServices = () => {
   const l = search(S.sq, S.services.map(asItem)).filter(s => (!S.scat || s.cat === S.scat) && (!S.smax || s.price <= +S.smax));
   if (S.ssort === 'cheap') l.sort((a, b) => a.price - b.price);
   if (S.ssort === 'fast') l.sort((a, b) => a.days - b.days);
-  return `<p class="count" role="status">${l.length ? pl(l.length, 'услуга', 'услуги', 'услуг') : ''}</p>${l.length ? `<ul class="cards">${l.map(card).join('')}</ul>` : empty('Готовой услуги под такой запрос нет.', '<p>Опишите задачу, и фрилансеры предложат цену сами.</p><p><a class="btn" href="#new">Описать задачу</a></p><button class="link" type="button" data-act="clear">Сбросить фильтры</button>')}`;
+  return `<h2 class="visually-hidden">Список услуг</h2><p class="count" role="status">${l.length ? pl(l.length, 'услуга', 'услуги', 'услуг') : ''}</p>${l.length ? `<ul class="cards">${l.map(card).join('')}</ul>` : empty('Готовой услуги под такой запрос нет.', '<p>Опишите задачу, и фрилансеры предложат цену сами.</p><p><a class="btn" href="#new">Описать задачу</a></p><button class="link" type="button" data-act="clear">Сбросить фильтры</button>')}`;
 };
 const viewServices = () => `<h1>Готовые услуги</h1><form class="tray" role="search"><label for="sq">Что нужно сделать</label><input id="sq" data-f="sq" type="search" autocomplete="off" value="${esc(S.sq)}" placeholder="бот для записи клиентов">
   <div class="filters filters--3"><label class="visually-hidden" for="scat">Категория</label>${catSel('scat', S.scat)}<label class="visually-hidden" for="smax">Цена</label><select id="smax" data-f="smax">${opts([['', 'Любая цена'], ['15000', 'До 15 000 ₽'], ['30000', 'До 30 000 ₽'], ['60000', 'До 60 000 ₽']], S.smax)}</select><label class="visually-hidden" for="ssort">Порядок</label><select id="ssort" data-f="ssort">${opts([['fit', 'Сначала подходящие'], ['cheap', 'Сначала дешевле'], ['fast', 'Сначала быстрее']], S.ssort)}</select></div></form><div id="list">${listServices()}</div>`;
@@ -109,7 +110,7 @@ const viewService = id => {
     ${S.role === 'client' ? '<button class="btn btn--main" type="submit">Заказать</button><p class="quiet">Деньги резервируются и уходят исполнителю после вашей приёмки.</p>' : `<p class="quiet">${s.dev === 'me' ? 'Так вашу услугу видит заказчик.' : 'Заказать услугу можно в роли заказчика.'}</p>`}</form></div>`;
 };
 const picked = s => [].slice.call(document.querySelectorAll('[data-extra]')).filter(c => c.checked).reduce((t, c) => { const x = s.extras[c.dataset.extra]; return { price: t.price + x.price, days: t.days + x.days, names: t.names.concat(x.t) }; }, { price: s.price, days: s.days, names: [] });
-const viewMyServices = () => { const l = S.services.filter(s => s.dev === 'me'); return `<h1>Мои услуги</h1><p><a class="btn" href="#addservice">Добавить услугу</a></p>${l.length ? `<ul class="cards">${l.map(card).join('')}</ul>` : empty('Услуг пока нет.', '<p>Услуга с фиксированной ценой продаётся без откликов и переписки.</p>')}`; };
+const viewMyServices = () => { const l = S.services.filter(s => s.dev === 'me'); return `<h1>Мои услуги</h1><p><a class="btn" href="#addservice">Добавить услугу</a></p><h2 class="visually-hidden">Список услуг</h2>${l.length ? `<ul class="cards">${l.map(card).join('')}</ul>` : empty('Услуг пока нет.', '<p>Услуга с фиксированной ценой продаётся без откликов и переписки.</p>')}`; };
 const viewAddService = () => `<a class="back" href="#myservices">Мои услуги</a><h1>Новая услуга</h1><form class="brief" id="f-serv" novalidate>
   <div class="fld"><label for="n-title">Название</label><input id="n-title" maxlength="70" placeholder="Бот для приёма заказов"></div>
   <div class="fld"><label for="n-cat">Категория</label><select id="n-cat">${Object.keys(CATS).map(c => `<option>${c}</option>`).join('')}</select></div>
@@ -128,8 +129,8 @@ const viewNew = () => {
   return `<h1>Опишите задачу своими словами</h1>
   <form class="tray" id="f-parse">
     <label for="task">Что должно получиться и кто будет этим пользоваться</label>
-    <textarea id="task" name="task" rows="5" maxlength="3000" aria-describedby="task-e">${esc(S.task || '')}</textarea>
-    <p class="err" id="task-e"></p>
+    <textarea id="task" name="task" rows="5" maxlength="3000" >${esc(S.task || '')}</textarea>
+    <p class="err" id="task-e" role="alert"></p>
     <div class="bar"><button class="btn ${d ? '' : 'btn--main'}" type="submit">${d ? 'Собрать заново' : 'Собрать ТЗ'}</button>
     <span class="exs">Пример: ${['запись в барбершоп', 'ассистент', 'сбор цен'].map((t, i) => `<button class="link" type="button" data-act="ex" data-i="${i}">${t}</button>`).join(' ')}</span></div>
   </form>${d ? brief(d) : `<p class="quiet">Из описания соберутся название, категория, стек, срок и бюджет. Каждое поле можно поправить до публикации.</p>`}`;
@@ -238,7 +239,7 @@ const status = d => d.closed ? (d.stopped ? 'Остановлена после �
 const other = (d, r) => r === 'client' ? dev(d.dev).name : d.client === 'me' ? 'Демо-заказчик' : d.client;
 const viewDeals = () => {
   const l = S.deals.filter(d => d[S.role] === 'me'), n = S.notes.filter(x => x.to === S.role).slice(0, 6);
-  return `<h1>Сделки</h1>${l.length ? `<ul class="rows">${l.map(d => `<li class="row"><div><h2><a href="#deal-${d.id}">${esc(d.title)}</a></h2><p class="quiet">${esc(other(d, S.role))}</p></div><p>${esc(status(d))}</p><p class="row__n"><b>${rub(d.price)}</b></p></li>`).join('')}</ul>` : empty('Сделок пока нет.', '<p>Сделка появится, когда заказчик выберет отклик.</p>')}
+  return `<h1>Сделки</h1>${l.length ? `<ul class="rows">${l.map(d => `<li class="row"><div><h2><a href="#deal-${d.id}">${esc(d.title)}</a></h2><p class="quiet">${esc(other(d, S.role))}</p></div><p>${esc(status(d))}</p><p class="row__n"><b>${rub(d.price)}</b></p></li>`).join('')}</ul>` : empty('Сделок пока нет.', `<p>Сделка появится, когда заказчик выберет отклик или закажет услугу.</p><a class="btn" href="#${S.role === 'client' ? 'services' : 'projects'}">${S.role === 'client' ? 'Выбрать услугу' : 'Найти проект'}</a>`)}
   <section><h2>Что пришлёт бот в Telegram</h2>${n.length ? `<ul class="notes">${n.map(x => `<li><a href="#${x.link}">${esc(x.text)}</a></li>`).join('')}</ul>` : '<p class="quiet">Новых уведомлений нет.</p>'}</section>`;
 };
 const viewDeal = (id, tg) => {
@@ -252,7 +253,7 @@ const viewDeal = (id, tg) => {
     if (r === 'dev') act = d.submitted ? '<p>Этап сдан. Ждём решения заказчика.</p>' : b('submit', `Сдать этап «${d.stages[d.stage]}»`, 1);
     else act = d.submitted ? b('accept', `Принять и выплатить ${rub(sum)}`, 1) + b('rework', 'Вернуть на доработку') + (d.stages[d.stage] === 'Пилот' ? b('stop', 'Закончить на пилоте') : '') : '<p>Исполнитель работает. Кнопка приёмки появится, когда он сдаст этап.</p>';
   } else if (d.review) act = `<p>Отзыв оставлен: ${d.review.rate} из 5. ${esc(d.review.text)}</p>`;
-  else if (r === 'client') act = `<form id="f-review" data-id="${id}" novalidate><fieldset class="seg"><legend>Оценка от 1 до 5</legend>${[1, 2, 3, 4, 5].map(n => `<input type="radio" name="rate" id="rt${n}" value="${n}" ${n === 5 ? 'checked' : ''}><label for="rt${n}">${n}</label>`).join('')}</fieldset>
+  else if (r === 'client') act = `<form id="f-review" data-id="${id}" novalidate><fieldset class="seg"><legend>Оценка от 1 до 5</legend>${[1, 2, 3, 4, 5].map(n => `<input type="radio" name="rate" id="rt${n}" value="${n}"><label for="rt${n}">${n}</label>`).join('')}</fieldset>
       <label for="rv">Отзыв о работе</label><textarea id="rv" rows="3" maxlength="1000"></textarea><p class="err" id="rv-e" role="alert"></p><button class="btn btn--main" type="submit">Оставить отзыв</button></form>`;
   else act = '<p>Сделка закрыта. Заказчик может оставить отзыв.</p>';
   return `${tg ? `<a class="back" href="#deal-${id}">Вернуться на сайт</a>` : '<a class="back" href="#deals">Все сделки</a>'}<h1>${esc(d.title)}</h1>
@@ -271,26 +272,44 @@ const lost = () => `<h1>Такой страницы нет</h1>${empty('Возм
 
 /* Маршруты: только простые #имена, чтобы ссылки работали и внутри артефакта */
 const NAV = { client: [['services', 'Услуги'], ['devs', 'Фрилансеры'], ['projects', 'Проекты'], ['mine', 'Мои задачи'], ['deals', 'Сделки']], dev: [['projects', 'Проекты'], ['services', 'Услуги'], ['myservices', 'Мои услуги'], ['deals', 'Сделки'], ['dev-me', 'Профиль']] };
+const PARENT = { project: 'projects', service: 'services', deal: 'deals', dev: 'devs', tg: 'deals', new: 'mine', addservice: 'myservices' };
 const here = () => { const h = location.hash.slice(1); return !h || h === 'home' || h === 'main' ? 'home' : h; };
-let shown = '';
+let shown = '', fresh = false; // fresh: переход по ссылке, а не кнопкой «Назад»
+const pos = {}, keep = {}; // прокрутка экранов и недописанный текст форм
+const forget = () => { delete keep[here()]; };
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const draw = () => {
   const h = here(), m = h.match(/^(project|service|deal|dev|tg)-(.+)$/);
+  let top = PARENT[m ? m[1] : h];
+  if (m && m[1] === 'project' && S.role === 'client' && (proj(m[2]) || {}).own) top = 'mine';
+  if (m && m[1] === 'service' && S.role === 'dev' && (serv(m[2]) || {}).dev === 'me') top = 'myservices';
   document.body.className = m && m[1] === 'tg' ? 'tg' : '';
   main.className = h === 'home' ? 'home' : 'container';
-  $('#nav').innerHTML = NAV[S.role].map(n => `<a href="#${n[0]}" ${n[0] === h ? 'aria-current="page"' : ''}>${n[1]}</a>`).join('');
+  $('#nav').innerHTML = NAV[S.role].map(n => `<a href="#${n[0]}" ${n[0] === h ? 'aria-current="page"' : n[0] === top ? 'aria-current="true"' : ''}>${n[1]}</a>`).join('');
+  const cur = $('#nav [aria-current]'); if (cur) $('#nav').scrollLeft = cur.offsetLeft - $('#nav').offsetLeft - 40;
   $('#role-' + S.role).checked = true;
   $('#acc').textContent = S.auth ? 'Аккаунт' : 'Войти';
   const plain = { home: viewHome, services: viewServices, myservices: viewMyServices, addservice: viewAddService, new: viewNew, mine: viewMine, projects: viewProjects, devs: viewDevs, deals: viewDeals, login: viewLogin };
   main.innerHTML = m ? { project: viewProject, service: viewService, deal: viewDeal, dev: viewDev, tg: i => viewDeal(i, true) }[m[1]](m[2]) : (plain[h] || lost)();
   const ms = $('#msgs'); if (ms) ms.scrollTop = ms.scrollHeight;
   document.title = main.querySelector('h1').textContent + ' | AI Freelancer';
-  if (shown && shown !== h) { window.scrollTo(0, 0); main.focus(); }
-  shown = h; save();
+  const saved = keep[h] || {}; Object.keys(saved).forEach(i => { const e = document.getElementById(i); if (e) e.value = saved[i]; });
+  if (shown && shown !== h) { main.focus(); window.scrollTo(0, fresh ? 0 : pos[h] || 0); }
+  shown = h; fresh = false; save();
 };
-const route = () => { if (location.hash !== '#main') draw(); };
+const route = () => { if (location.hash === '#main') return; pos[shown] = window.scrollY; draw(); };
 const redraw = id => { draw(); const e = id && document.getElementById(id); if (e) e.focus(); };
 const needAuth = () => { if (S.auth) return false; back = here(); go('login'); return true; };
-const fail = (box, text, field) => { $(box).textContent = text; const f = $(field); f.setAttribute('aria-invalid', 'true'); f.focus(); };
+let bad = null;
+const clearErr = t => { if (!bad || (t && t !== bad.f && t.name !== 'rate')) return; bad.f.removeAttribute('aria-invalid'); bad.f.setAttribute('aria-describedby', bad.was); bad.b.textContent = ''; bad = null; };
+const fail = (box, text, field) => {
+  clearErr();
+  const f = $(field), b = $(box), fld = f.closest('.fld'); if (fld) fld.appendChild(b);
+  const was = f.getAttribute('aria-describedby') || '';
+  f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', b.id); b.textContent = text; bad = { f, b, was }; f.focus();
+};
+// Необратимое действие срабатывает со второго нажатия
+const sure = b => { if (b.dataset.sure) return true; const old = b.textContent; b.dataset.sure = 1; b.textContent = 'Точно? Нажмите ещё раз'; say('Нажмите ещё раз, чтобы подтвердить'); setTimeout(() => { delete b.dataset.sure; b.textContent = old; }, 4000); return false; };
 
 const order = (s, t) => {
   if (!S.auth) { needAuth(); pend = [s.id, t]; return; }
@@ -327,10 +346,10 @@ document.addEventListener('submit', e => {
     if (!S.auth || !canTake(proj(id), S.auth)) return redraw();
     S.responses.push({ id: 'r' + uid(), p: id, dev: 'me', price, days, text: maskContacts(text) });
     if (proj(id).own) note('client', `Новый отклик на «${proj(id).title}»`, 'project-' + id);
-    redraw(); say('Отклик отправлен');
+    forget(); redraw(); say('Отклик отправлен');
   } else if (f.id === 'f-hero') {
     const t = $('#hero-task').value.trim();
-    if (t.length < 15) return $('#hero-task').focus();
+    if (t.length < 15) return fail('#hero-e', 'Напишите хотя бы одно предложение: что сделать и для кого.', '#hero-task');
     S.task = t; S.draft = buildBrief(t); go('new');
   } else if (f.id === 'f-quick') {
     const t = $('#quick-task').value.trim(), c = $('#quick-cat').value;
@@ -348,22 +367,25 @@ document.addEventListener('submit', e => {
     if (!(days >= 1 && days <= 365)) return fail('#serv-e', 'Укажите срок от 1 до 365 дней.', '#n-days');
     const tags = tagsIn(title + ' ' + gets.join(' '));
     S.services.unshift({ id: 'v' + uid(), dev: 'me', title: maskContacts(title), cat, price, days, gets, need: maskContacts($('#n-need').value.trim()), stack: tags.length ? tags : CATS[cat].stack, extras: [] });
-    go('myservices'); say('Услуга выставлена');
+    forget(); go('myservices'); say('Услуга выставлена');
   } else if (f.id === 'f-msg') {
     const t = $('#msg').value.trim(); if (!t) return;
     const safe = maskContacts(t), d = deal(id);
     d.msgs.push([S.role, safe]); note(S.role === 'client' ? 'dev' : 'client', `Сообщение по сделке «${d.title}»`, 'deal-' + id);
-    redraw('msg'); if (safe !== t) say('Контакт в сообщении скрыт');
+    forget(); redraw('msg'); if (safe !== t) say('Контакт в сообщении скрыт');
   } else if (f.id === 'f-review') {
     const t = $('#rv').value.trim();
+    if (!f.elements.rate.value) return fail('#rv-e', 'Поставьте оценку от 1 до 5.', '#rt1');
     if (t.length < 10) return fail('#rv-e', 'Напишите пару слов о том, как прошла работа.', '#rv');
-    deal(id).review = { rate: +f.elements.rate.value, text: maskContacts(t) }; redraw(); say('Отзыв появился в профиле исполнителя');
+    deal(id).review = { rate: +f.elements.rate.value, text: maskContacts(t) }; forget(); redraw(); say('Отзыв появился в профиле исполнителя');
   }
 });
 
 document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]'); if (link && link.getAttribute('href') !== location.hash) fresh = true;
   const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
   const a = b.dataset.act, id = b.dataset.id;
+  if ((a === 'reset' || a === 'drop' || b.dataset.s === 'accept' || b.dataset.s === 'stop') && !sure(b)) return;
   if (a === 'ex') { S.task = EX[b.dataset.i]; S.draft = buildBrief(S.task); redraw('brief-h'); }
   if (a === 'untag') { S.draft.stack = S.draft.stack.filter(t => t !== b.dataset.t); S.draft.from.stack = 'you'; redraw('b-stack'); }
   if (a === 'drop') { S.draft = null; redraw('task'); }
@@ -390,6 +412,8 @@ document.addEventListener('click', e => {
 const paint = () => { $('#list').innerHTML = ({ services: listServices, devs: listDevs }[here()] || viewList)(); save(); };
 document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.draft;
+  clearErr(t);
+  if (/^(r|n)-|^(msg|rv)$/.test(t.id)) (keep[here()] = keep[here()] || {})[t.id] = t.value;
   if (t.id === 'task') { S.task = t.value; save(); }
   if (t.id === 'hero-task' || t.id === 'quick-task') {
     S.task = t.value; $(t.id === 'hero-task' ? '#quick-task' : '#hero-task').value = t.value;
@@ -403,6 +427,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  clearErr(t);
   if (t.dataset.draft && t.type === 'checkbox') { S.draft[t.dataset.draft] = t.checked; save(); }
   if (t.dataset.act === 'tag' && t.value) { S.draft.stack.push(t.value); S.draft.from.stack = 'you'; redraw('b-stack'); }
   if (t.dataset.f) { S[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; paint(); }
