@@ -221,7 +221,7 @@ const listDevs = () => {
   l.sort(S.devSort === 'cheap' ? (x, y) => x.rate - y.rate : (x, y) => r(y) - r(x));
   return `<p class="count" role="status">${l.length ? pl(l.length, 'фрилансер', 'фрилансера', 'фрилансеров') : ''}</p>${l.length ? `<ul class="rows">${l.map(devRow).join('')}</ul>` : empty('Никого не нашлось.', '<p>Опубликуйте задачу: фрилансеры найдут её сами.</p><a class="btn" href="#new">Описать задачу</a>')}`;
 };
-const viewDevs = () => `<h1>Фрилансеры</h1><form class="tray" role="search"><label for="devQ">Кого ищете</label><div class="find find--2"><input id="devQ" data-f="devQ" type="search" autocomplete="off" value="${esc(S.devQ)}" placeholder="ассистент по документам"><label class="visually-hidden" for="devSort">Порядок</label><select id="devSort" data-f="devSort">${opts([['rate', 'Сначала с высокой оценкой'], ['cheap', 'Сначала ниже ставка']], S.devSort)}</select></div></form><div id="list">${listDevs()}</div>`;
+const viewDevs = () => `<h1>Фрилансеры</h1><form class="tray" role="search"><label for="devQ">Кого ищете</label><div class="find find--2"><input id="devQ" data-f="devQ" type="search" autocomplete="off" value="${esc(S.devQ)}" placeholder="ассистент по документам"><label class="visually-hidden" for="devSort">Порядок</label><select id="devSort" data-f="devSort">${opts([['rate', 'Сначала выше оценка'], ['cheap', 'Сначала ниже ставка']], S.devSort)}</select></div></form><div id="list">${listDevs()}</div>`;
 const viewDev = id => {
   const d = dev(id);
   if (!d) return lost();
