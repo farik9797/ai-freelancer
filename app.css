@@ -319,6 +319,15 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 /* Шапка и текст первого экрана отступают от края блоков, как в макете */
 @media (min-width: 72.01rem) { .at-home .top__in, .hero__in { padding-left: calc(var(--gutter) + var(--space-xl)); padding-right: calc(var(--gutter) + var(--space-xl)); } }
+@media (min-width: 90rem) {
+  .hero__in { padding-top: var(--space-xl); padding-bottom: var(--space-2xl); }
+  .hero img { width: 840px; }
+  .hero .lead { max-width: 400px; }
+  .bigform { max-width: 560px; }
+  .cols { grid-template-columns: minmax(0, 1fr) 320px; }
+  .cols--2 { grid-template-columns: minmax(0, 1fr) 360px; }
+  .dev { grid-template-columns: 208px minmax(0, 1fr) 112px auto; }
+}
 @media (max-width: 72rem) {
   .reg { display: none; }
   .catbar { grid-template-columns: minmax(0, 1fr) auto; } .catbar ul { grid-column: 1 / -1; grid-row: 2; }

@@ -6,7 +6,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --color-error: #ff8a80; --color-success: #6ff59b;
-  --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --container: 1528px; /* 1400px содержимого и два поля по 64px */ --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
   --color-paper: #080e15; --color-paper-2: #16212a; --color-paper-3: #101a22;
   --color-deep: #050a10; --color-deep-ink: #e6efec; --color-mint: #6ff59b; --color-mint-2: #93f8b4;
@@ -27,6 +27,7 @@
   --shadow-lift: 0 1px 1px rgba(31, 51, 42, 0.10), 8px 18px 28px -14px rgba(24, 71, 53, 0.32), 18px 40px 60px -30px rgba(10, 85, 61, 0.30);
   --tracking-display: -0.02em; --display-weight: 600;
 }
+@media (min-width: 90rem) { :root { --text-hero: 3.75rem; } }
 @media (max-width: 60rem) { :root { --text-hero: 2.25rem; } }
 /* Geologica и Onest, лицензия SIL OFL 1.1, тексты в fonts/ */
 @font-face { font-family: "Geologica"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/geologica-cyrillic.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
