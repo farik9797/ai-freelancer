@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Freelancer, прототип биржи</title>
+<meta property="og:title" content="AI Freelancer, биржа AI-разработчиков">
+<meta property="og:description" content="Опишите задачу своими словами, получите ТЗ и отклики. Прототип.">
+<meta name="claude:search" content="Кликабельный прототип биржи для AI-разработчиков. Заказчик описывает задачу текстом и получает черновик ТЗ, разработчик ищет проекты, выставляет услуги с фиксированной ценой и видит совпадение стека, дальше сделка идёт в чате с пилотным этапом. Светлый интерфейс с зелёным акцентом, данные демонстрационные.">
+<meta name="robots" content="noindex">
+<meta name="description" content="Прототип биржи: задача своими словами превращается в ТЗ, разработчики откликаются, сделка идёт в чате.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@600&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="top">
+  <div class="container top__in">
+    <a class="logo" href="#home"><img src="icon.svg" width="28" height="28" alt="">AI Freelancer</a>
+    <nav id="nav" aria-label="Разделы"></nav>
+    <fieldset class="seg" id="role">
+      <legend class="visually-hidden">Чьими глазами смотреть</legend>
+      <input type="radio" name="role" id="role-client" value="client"><label for="role-client">Заказчик</label><!--
+      --><input type="radio" name="role" id="role-dev" value="dev"><label for="role-dev">Разработчик</label>
+    </fieldset>
+    <a class="acc" id="acc" href="#login">Войти</a>
+  </div>
+</header>
+<main id="main" class="container" tabindex="-1"><noscript><p>Прототипу нужен включённый JavaScript.</p></noscript></main>
+<p class="visually-hidden" id="live" aria-live="polite"></p>
+<footer class="foot"><div class="container foot__in">
+  <p>Это прототип. Люди, проекты и отзывы вымышлены, изменения хранятся только в вашем браузере.</p>
+  <button class="link" type="button" data-act="reset">Вернуть исходные данные</button>
+</div></footer>
+<script>window.onerror=function(m,f,l){var p=document.createElement('p');p.textContent='Ошибка: '+m+' ('+l+')';document.getElementById('main').appendChild(p)}</script>
+<script src="logic.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

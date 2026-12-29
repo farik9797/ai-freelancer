@@ -1,0 +1,14 @@
+
+# secrets — never commit
+password.md
+
+# firecrawl local cache
+.firecrawl/
+
+# служебное
+.hallmark/
+
+# рабочие заметки, в публичный репозиторий не кладём
+PROGRESS.md
+.claude/
+.DS_Store

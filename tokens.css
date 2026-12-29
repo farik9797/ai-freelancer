@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: #be2323; --color-success: #21763c;
+  --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: #fbfcf9; --color-paper-2: #ecf7f0; --color-paper-3: #dcf1e5;
+  --color-deep: #0a4630; --color-deep-ink: #f6fcf8; --color-mint: #8fe3b6; --color-mint-2: #a9eec9;
+  --color-ink: #0c1c16; --color-ink-2: #26342f; --color-muted: #54655d;
+  --color-rule: #cbd6c9;
+  --color-accent: #007948; --color-accent-deep: #005f3a; --color-accent-soft: #a9e8c6; --color-accent-ink: #f8fdfa;
+  --color-focus: #006b38;
+  --color-surface: #fffefb;
+  --cat-1: #b5dbe9; --cat-2: #b0e6c8; --cat-3: #dac9ee; --cat-4: #f3df96; --cat-5: #f7cba6; --cat-6: #c0cdf2; --cat-7: #f4bdb8;
+  --text-hero: 3.25rem;
+  --color-light: #fffdf1; --color-glint: #ffffff;
+  --font-display: "Geologica", ui-sans-serif, sans-serif; --font-body: "Onest", ui-sans-serif, sans-serif;
+  --radius-card: 14px; --radius-input: 10px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px rgba(31, 51, 42, 0.08), 0 24px 48px -24px rgba(10, 85, 61, 0.35);
+  --shadow-lift: 0 1px 1px rgba(31, 51, 42, 0.10), 8px 18px 28px -14px rgba(24, 71, 53, 0.32), 18px 40px 60px -30px rgba(10, 85, 61, 0.30);
+  --tracking-display: -0.02em; --display-weight: 600;
+}
+@media (max-width: 60rem) { :root { --text-hero: 2.25rem; } }
