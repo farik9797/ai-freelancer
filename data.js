@@ -1,6 +1,6 @@
 // Демонстрационные данные. Люди, компании и отзывы вымышлены, в интерфейсе это подписано.
 const SEED = {
-  auth: null, role: 'client', draft: null, q: '', cat: '', fJunior: false, fPilot: false, fMinor: false, devQ: '', devSort: 'rate', sq: '', scat: '', ssort: 'fit', smax: '', hq: '', hwhere: 'services',
+  keep: {}, auth: null, role: 'client', draft: null, q: '', cat: '', fJunior: false, fPilot: false, fMinor: false, devQ: '', devSort: 'rate', sq: '', scat: '', ssort: 'fit', smax: '', hq: '', hwhere: 'services',
   projects: [
     { id: 'p1', own: true, title: 'Бот записи для студии растяжки', cat: 'Telegram-бот', stack: ['Telegram Bot API', 'Node.js', 'Google Sheets', 'Платежи'], days: 14, budget: 55000, junior: false, pilot: 8000, minor: true, status: 'open',
       text: 'Клиенты записываются на занятия через администратора в переписке. Нужен бот: показывает расписание из Google Таблицы, принимает запись и предоплату, напоминает за день до занятия.' },

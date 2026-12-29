@@ -2,6 +2,7 @@
 {
 const KEY = 'aifreelancer-v3';
 const $ = s => document.querySelector(s), main = $('#main');
+document.documentElement.className = 'js';
 const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rub = n => Number(n).toLocaleString('ru-RU') + '\u00a0₽';
@@ -19,8 +20,9 @@ const revs = id => S.deals.filter(x => x.dev === id && x.review);
 const stars = id => { const l = revs(id), r = rating(l.map(x => x.review)); return r === null ? '<span class="quiet">Пока без отзывов</span>' : `<span class="rate">${ico('star')}<b>${r.toLocaleString('ru-RU', { minimumFractionDigits: 1 })}</b> из 5, ${pl(l.length, 'отзыв', 'отзыва', 'отзывов')}</span>`; };
 const asItem = s => Object.assign({}, s, { text: s.gets.join(' ') });
 const devItem = d => Object.assign({}, d, { title: d.name + ' ' + d.role, text: d.about + ' ' + d.cases.map(c => c.t).join(' '), cat: '' });
-let hide;
-const say = t => { const l = $('#live'); clearTimeout(hide); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 50); hide = setTimeout(() => { l.textContent = ''; }, 4500); };
+let hide, wipe;
+const fade = () => { const l = $('#live'); if (document.hidden) { hide = setTimeout(fade, 1000); return; } l.className = 'off'; wipe = setTimeout(() => { l.textContent = ''; }, 200); };
+const say = t => { const l = $('#live'); clearTimeout(hide); clearTimeout(wipe); l.textContent = ''; l.className = 'off'; setTimeout(() => { l.textContent = t; l.className = ''; }, 50); hide = setTimeout(fade, 4500); };
 const note = (to, text, link) => S.notes.unshift({ to, text, link });
 const uid = () => Date.now().toString(36);
 const go = h => { fresh = true; if (location.hash === '#' + h) route(); else location.hash = h; };
@@ -77,7 +79,7 @@ const viewHome = () => {
   const quick = cl ? `<form class="panel" id="f-quick"><h2>Быстрое размещение</h2><p class="quiet">Поля ТЗ заполнятся, пока вы пишете</p>
       <label for="quick-cat">Категория</label><select id="quick-cat"><option value="">Определить по тексту</option>${Object.keys(CATS).map(c => `<option>${c}</option>`).join('')}</select>
       <label for="quick-task">Задача</label><textarea id="quick-task" rows="4" maxlength="3000" placeholder="Что сделать и для кого">${esc(S.task || '')}</textarea>
-      <div id="live-card">${liveCard(S.task || '')}</div><p class="err" id="quick-e" role="alert"></p><button class="btn btn--line" type="submit">Проверить и опубликовать</button></form>`
+      <div id="live-card">${liveCard(S.task || '')}</div><p class="err" id="quick-e" role="alert"></p><button class="btn btn--line" type="submit">Проверить ТЗ</button></form>`
     : best ? `<div class="panel"><h2>Ближе всего к вам</h2><h3><a href="#project-${best.id}">${esc(best.title)}</a></h3><p class="live__p"><b>${rub(best.budget)}</b> ${dn(best.days)}</p>${matchBox(match(me.stack, best.stack))}<a class="btn btn--line" href="#project-${best.id}">Открыть проект</a></div>` : '';
   const last = cl ? ['new', 'Своя задача'] : ['addservice', 'Своя услуга'];
   return `<div class="hero"><picture><source srcset="img/hero.webp" type="image/webp"><img src="img/hero.jpg" width="2000" height="1000" alt="" fetchpriority="high"></picture><div class="container hero__in">${hero}</div></div>
@@ -112,13 +114,12 @@ const viewService = id => {
 const picked = s => [].slice.call(document.querySelectorAll('[data-extra]')).filter(c => c.checked).reduce((t, c) => { const x = s.extras[c.dataset.extra]; return { price: t.price + x.price, days: t.days + x.days, names: t.names.concat(x.t) }; }, { price: s.price, days: s.days, names: [] });
 const viewMyServices = () => { const l = S.services.filter(s => s.dev === 'me'); return `<h1>Мои услуги</h1><p><a class="btn" href="#addservice">Добавить услугу</a></p><h2 class="visually-hidden">Список услуг</h2>${l.length ? `<ul class="cards">${l.map(card).join('')}</ul>` : empty('Услуг пока нет.', '<p>Услуга с фиксированной ценой продаётся без откликов и переписки.</p>')}`; };
 const viewAddService = () => `<a class="back" href="#myservices">Мои услуги</a><h1>Новая услуга</h1><form class="brief" id="f-serv" novalidate>
-  <div class="fld"><label for="n-title">Название</label><input id="n-title" maxlength="70" placeholder="Бот для приёма заказов"></div>
+  <div class="fld"><label for="n-title">Название</label><input id="n-title" required maxlength="70" placeholder="Бот для приёма заказов"></div>
   <div class="fld"><label for="n-cat">Категория</label><select id="n-cat">${Object.keys(CATS).map(c => `<option>${c}</option>`).join('')}</select></div>
-  <div class="fld"><label for="n-gets">Что получит заказчик</label><textarea id="n-gets" rows="4" maxlength="600"></textarea><small class="src">Каждый пункт с новой строки</small></div>
-  <div class="fld"><label for="n-need">Что нужно от заказчика</label><input id="n-need" maxlength="200"></div>
-  <div class="fld"><label for="n-price">Цена, ₽</label><input id="n-price" type="number" inputmode="numeric" min="500"></div>
-  <div class="fld"><label for="n-days">Срок, дней</label><input id="n-days" type="number" inputmode="numeric" min="1" max="365"></div>
-  <p class="err" id="serv-e" role="alert"></p><button class="btn btn--main" type="submit">Выставить услугу</button></form>`;
+  <div class="fld"><label for="n-gets">Что получит заказчик</label><textarea id="n-gets" required rows="4" maxlength="600" aria-describedby="s-gets"></textarea><small id="s-gets" class="src">Каждый пункт с новой строки</small></div>
+  <div class="fld"><label for="n-need">Что нужно от заказчика <span class="opt">необязательно</span></label><input id="n-need" maxlength="200"></div>
+  <div class="fld"><label for="n-price">Цена, ₽</label><input id="n-price" required type="number" inputmode="numeric" min="500"></div>
+  <div class="fld"><label for="n-days">Срок, дней</label><input id="n-days" required type="number" inputmode="numeric" min="1" max="365"></div><button class="btn btn--main" type="submit">Выставить услугу</button></form>`;
 
 /* Заказчик */
 const EX = ['Нужен бот в Telegram для записи клиентов в барбершоп, с предоплатой. Расписание ведём в гугл таблице. Срок 2 недели, бюджет до 60 000 рублей.',
@@ -141,19 +142,18 @@ const brief = d => {
   const chk = (k, t, h) => `<label class="chk"><input type="checkbox" id="b-${k}" data-draft="${k}" ${d[k] ? 'checked' : ''}><span>${t}<small>${h}</small></span></label>`;
   return `<form class="brief" id="f-publish" novalidate>
     <h2 id="brief-h" tabindex="-1">Черновик ТЗ</h2>
-    ${row('title', 'Название', `<input id="b-title" data-draft="title" maxlength="90" value="${esc(d.title)}" aria-describedby="s-title">`)}
+    ${row('title', 'Название', `<input id="b-title" required data-draft="title" maxlength="90" value="${esc(d.title)}" aria-describedby="s-title">`)}
     ${row('cat', 'Категория', `<select id="b-cat" data-draft="cat" aria-describedby="s-cat">${Object.keys(CATS).map(c => `<option ${c === d.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>`)}
     ${row('stack', 'Стек', `<div><ul class="chips">${d.stack.map(t => `<li class="chip chip--have">${esc(t)}<button type="button" class="x" data-act="untag" data-t="${esc(t)}" aria-label="Убрать ${esc(t)}">×</button></li>`).join('')}</ul>
-      <select id="b-stack" data-act="tag"><option value="">Добавить технологию</option>${Object.keys(TAGS).filter(t => !d.stack.includes(t)).map(t => `<option>${t}</option>`).join('')}</select></div>`)}
-    ${row('days', 'Срок, дней', `<input id="b-days" data-draft="days" type="number" inputmode="numeric" min="1" max="365" value="${esc(d.days)}" aria-describedby="s-days">`)}
-    ${row('budget', 'Бюджет, ₽', `<input id="b-budget" data-draft="budget" type="number" inputmode="numeric" min="1000" value="${esc(d.budget)}" aria-describedby="s-budget">`)}
+      <select id="b-stack" data-act="tag" aria-required="true" aria-describedby="s-stack"><option value="">Добавить технологию</option>${Object.keys(TAGS).filter(t => !d.stack.includes(t)).map(t => `<option>${t}</option>`).join('')}</select></div>`)}
+    ${row('days', 'Срок, дней', `<input id="b-days" required data-draft="days" type="number" inputmode="numeric" min="1" max="365" value="${esc(d.days)}" aria-describedby="s-days">`)}
+    ${row('budget', 'Бюджет, ₽', `<input id="b-budget" required data-draft="budget" type="number" inputmode="numeric" min="1000" value="${esc(d.budget)}" aria-describedby="s-budget">`)}
     <fieldset class="marks"><legend>Метки</legend>
       ${chk('junior', 'Подходит начинающим', 'Задачу можно дать без большого опыта')}
       ${chk('pilot', 'Оплачиваемый пилот', 'Сначала небольшой этап за 15% бюджета')}
       ${chk('minor', 'Можно с 16 лет', 'Откликнутся и несовершеннолетние')}
     </fieldset>
     ${d.ask.length ? `<div class="ask"><h3>Разработчики спросят</h3><ul>${d.ask.map(a => `<li>${a}</li>`).join('')}</ul><p>Допишите это в описание, и вопросов в откликах станет меньше.</p></div>` : ''}
-    <p class="err" id="pub-e" role="alert"></p>
     <div class="bar"><button class="btn btn--main" type="submit">Опубликовать</button><button class="link" type="button" data-act="drop">Удалить черновик</button></div>
   </form>`;
 };
@@ -193,10 +193,9 @@ const respForm = p => {
   if (!canTake(p, S.auth)) return '<p class="notice">Этот проект доступен с 18 лет. Ищите проекты с меткой «Можно с 16 лет».</p>';
   if (!S.auth) return '<section class="brief"><h2>Откликнуться</h2><p>Чтобы отправить отклик, войдите: возраст определяет, какие проекты доступны.</p><button class="btn btn--main" type="button" data-act="login">Войти через Telegram</button></section>';
   return `<form class="brief" id="f-resp" data-id="${p.id}" novalidate><h2>Откликнуться</h2>
-    <div class="fld"><label for="r-text">Как будете решать задачу</label><textarea id="r-text" rows="4" maxlength="2000"></textarea></div>
-    <div class="fld"><label for="r-price">Цена, ₽</label><input id="r-price" type="number" inputmode="numeric" min="1000" value="${p.budget}"></div>
-    <div class="fld"><label for="r-days">Срок, дней</label><input id="r-days" type="number" inputmode="numeric" min="1" max="365" value="${p.days}"></div>
-    <p class="err" id="resp-e" role="alert"></p><div class="bar"><button class="btn btn--main" type="submit">Отправить отклик</button></div></form>`;
+    <div class="fld"><label for="r-text">Как будете решать задачу</label><textarea id="r-text" required rows="4" maxlength="2000"></textarea></div>
+    <div class="fld"><label for="r-price">Цена, ₽</label><input id="r-price" required type="number" inputmode="numeric" min="1000" value="${p.budget}"></div>
+    <div class="fld"><label for="r-days">Срок, дней</label><input id="r-days" required type="number" inputmode="numeric" min="1" max="365" value="${p.days}"></div><div class="bar"><button class="btn btn--main" type="submit">Отправить отклик</button></div></form>`;
 };
 const viewProject = id => {
   const p = proj(id);
@@ -254,7 +253,7 @@ const viewDeal = (id, tg) => {
     else act = d.submitted ? b('accept', `Принять и выплатить ${rub(sum)}`, 1) + b('rework', 'Вернуть на доработку') + (d.stages[d.stage] === 'Пилот' ? b('stop', 'Закончить на пилоте') : '') : '<p>Исполнитель работает. Кнопка приёмки появится, когда он сдаст этап.</p>';
   } else if (d.review) act = `<p>Отзыв оставлен: ${d.review.rate} из 5. ${esc(d.review.text)}</p>`;
   else if (r === 'client') act = `<form id="f-review" data-id="${id}" novalidate><fieldset class="seg"><legend>Оценка от 1 до 5</legend>${[1, 2, 3, 4, 5].map(n => `<input type="radio" name="rate" id="rt${n}" value="${n}"><label for="rt${n}">${n}</label>`).join('')}</fieldset>
-      <label for="rv">Отзыв о работе</label><textarea id="rv" rows="3" maxlength="1000"></textarea><p class="err" id="rv-e" role="alert"></p><button class="btn btn--main" type="submit">Оставить отзыв</button></form>`;
+      <label for="rv">Отзыв о работе</label><textarea id="rv" required rows="3" maxlength="1000"></textarea><button class="btn btn--main" type="submit">Оставить отзыв</button></form>`;
   else act = '<p>Сделка закрыта. Заказчик может оставить отзыв.</p>';
   return `${tg ? `<a class="back" href="#deal-${id}">Вернуться на сайт</a>` : '<a class="back" href="#deals">Все сделки</a>'}<h1>${esc(d.title)}</h1>
   <ol class="steps">${d.stages.map((s, i) => { const done = i < d.stage || (d.closed && i === d.stage), now = !d.closed && i === d.stage; return `<li class="${done ? 'done' : now ? 'now' : ''}" ${now ? 'aria-current="step"' : ''}><b>${s}</b> ${done ? 'принят' : now ? (!d.funded ? 'ждёт резерва' : d.submitted ? 'на приёмке' : 'в работе') : d.stopped ? 'не начинали' : 'впереди'}${s === 'Пилот' ? ', ' + rub(d.pilot) : ', ' + rub(d.price - d.pilot)}</li>`; }).join('')}</ol>
@@ -275,8 +274,8 @@ const NAV = { client: [['services', 'Услуги'], ['devs', 'Фрилансе�
 const PARENT = { project: 'projects', service: 'services', deal: 'deals', dev: 'devs', tg: 'deals', new: 'mine', addservice: 'myservices' };
 const here = () => { const h = location.hash.slice(1); return !h || h === 'home' || h === 'main' ? 'home' : h; };
 let shown = '', fresh = false; // fresh: переход по ссылке, а не кнопкой «Назад»
-const pos = {}, keep = {}; // прокрутка экранов и недописанный текст форм
-const forget = () => { delete keep[here()]; };
+const pos = {}; // прокрутка экранов
+const forget = () => { delete S.keep[here()]; };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const draw = () => {
   const h = here(), m = h.match(/^(project|service|deal|dev|tg)-(.+)$/);
@@ -293,20 +292,33 @@ const draw = () => {
   main.innerHTML = m ? { project: viewProject, service: viewService, deal: viewDeal, dev: viewDev, tg: i => viewDeal(i, true) }[m[1]](m[2]) : (plain[h] || lost)();
   const ms = $('#msgs'); if (ms) ms.scrollTop = ms.scrollHeight;
   document.title = main.querySelector('h1').textContent + ' | AI Freelancer';
-  const saved = keep[h] || {}; Object.keys(saved).forEach(i => { const e = document.getElementById(i); if (e) e.value = saved[i]; });
+  const saved = S.keep[h] || {}; Object.keys(saved).forEach(i => { const e = document.getElementById(i); if (e) e.value = saved[i]; });
   if (shown && shown !== h) { main.focus(); window.scrollTo(0, fresh ? 0 : pos[h] || 0); }
   shown = h; fresh = false; save();
 };
 const route = () => { if (location.hash === '#main') return; pos[shown] = window.scrollY; draw(); };
 const redraw = id => { draw(); const e = id && document.getElementById(id); if (e) e.focus(); };
 const needAuth = () => { if (S.auth) return false; back = here(); go('login'); return true; };
-let bad = null;
-const clearErr = t => { if (!bad || (t && t !== bad.f && t.name !== 'rate')) return; bad.f.removeAttribute('aria-invalid'); bad.f.setAttribute('aria-describedby', bad.was); bad.b.textContent = ''; bad = null; };
-const fail = (box, text, field) => {
-  clearErr();
-  const f = $(field), b = $(box), fld = f.closest('.fld'); if (fld) fld.appendChild(b);
-  const was = f.getAttribute('aria-describedby') || '';
-  f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', b.id); b.textContent = text; bad = { f, b, was }; f.focus();
+let bad = []; // показанные ошибки: f поле, b текст, was прежнее описание поля, own текст создан здесь
+const clearErr = t => { bad = bad.filter(x => {
+  if (t && t !== x.f && !(t.name && t.name === x.f.name)) return true;
+  x.f.removeAttribute('aria-invalid'); x.f.setAttribute('aria-describedby', x.was);
+  if (x.own) x.b.parentNode.removeChild(x.b); else x.b.textContent = '';
+  return false;
+}); };
+const mark = (text, field, box) => {
+  const f = $(field), was = f.getAttribute('aria-describedby') || '', wrap = f.closest('.fld, fieldset');
+  let b = box && $(box);
+  if (!b) { b = document.createElement('p'); b.className = 'err'; b.id = f.id + '-err'; if (wrap) wrap.appendChild(b); else f.insertAdjacentElement('afterend', b); }
+  b.textContent = text; f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', (was + ' ' + b.id).trim());
+  bad.push({ f, b, was, own: !box });
+};
+const fail = (box, text, field) => { clearErr(); mark(text, field, box); bad[0].f.focus(); };
+// Правила [нарушено, текст, поле]: показывает все ошибки формы сразу, фокус на первой
+const wrong = rules => {
+  clearErr(); rules.filter(r => r[0]).forEach(r => mark(r[1], r[2]));
+  if (!bad.length) return false;
+  bad[0].f.focus(); if (bad.length > 1) say('Нужно поправить ' + pl(bad.length, 'поле', 'поля', 'полей')); return true;
 };
 // Необратимое действие срабатывает со второго нажатия
 const sure = b => { if (b.dataset.sure) return true; const old = b.textContent; b.dataset.sure = 1; b.textContent = 'Точно? Нажмите ещё раз'; say('Нажмите ещё раз, чтобы подтвердить'); setTimeout(() => { delete b.dataset.sure; b.textContent = old; }, 4000); return false; };
@@ -318,10 +330,12 @@ const order = (s, t) => {
 };
 const publish = () => {
   const d = S.draft;
-  if (!d.title.trim()) return fail('#pub-e', 'Напишите название: по нему разработчики узнают задачу в списке.', '#b-title');
-  if (!d.stack.length) return fail('#pub-e', 'Добавьте хотя бы одну технологию, иначе совпадение не посчитать.', '#b-stack');
-  if (!(d.days >= 1 && d.days <= 365)) return fail('#pub-e', 'Укажите срок от 1 до 365 дней.', '#b-days');
-  if (!(d.budget >= 1000)) return fail('#pub-e', 'Укажите бюджет от 1 000 ₽.', '#b-budget');
+  if (wrong([
+    [!d.title.trim(), 'Напишите название: по нему разработчики узнают задачу в списке.', '#b-title'],
+    [!d.stack.length, 'Добавьте хотя бы одну технологию, иначе совпадение не посчитать.', '#b-stack'],
+    [!(d.days >= 1 && d.days <= 365), 'Укажите срок от 1 до 365 дней.', '#b-days'],
+    [!(d.budget >= 1000), 'Укажите бюджет от 1 000 ₽.', '#b-budget'],
+  ])) return;
   if (needAuth()) return;
   const id = 'u' + uid();
   S.projects.unshift({ id, own: true, title: maskContacts(d.title.trim()), text: maskContacts(d.text), cat: d.cat, stack: d.stack, days: +d.days, budget: +d.budget, junior: d.junior, pilot: d.pilot ? Math.round(d.budget * 0.15 / 500) * 500 : 0, minor: d.minor, status: 'open' });
@@ -340,9 +354,11 @@ document.addEventListener('submit', e => {
   else if (f.id === 'f-login') { S.auth = { minor: f.elements.age.value === '16' }; const b = back; back = ''; const o = pend; pend = null; if (o && b === 'service-' + o[0]) order(serv(o[0]), o[1]); else if (b === 'new' && S.draft) publish(); else go(b || 'home'); }
   else if (f.id === 'f-resp') {
     const text = $('#r-text').value.trim(), price = +$('#r-price').value, days = +$('#r-days').value;
-    if (text.length < 20) return fail('#resp-e', 'Опишите решение хотя бы в одном предложении.', '#r-text');
-    if (!(price >= 1000)) return fail('#resp-e', 'Укажите цену от 1 000 ₽.', '#r-price');
-    if (!(days >= 1 && days <= 365)) return fail('#resp-e', 'Укажите срок от 1 до 365 дней.', '#r-days');
+    if (wrong([
+      [text.length < 20, 'Опишите решение хотя бы в одном предложении.', '#r-text'],
+      [!(price >= 1000), 'Укажите цену от 1 000 ₽.', '#r-price'],
+      [!(days >= 1 && days <= 365), 'Укажите срок от 1 до 365 дней.', '#r-days'],
+    ])) return;
     if (!S.auth || !canTake(proj(id), S.auth)) return redraw();
     S.responses.push({ id: 'r' + uid(), p: id, dev: 'me', price, days, text: maskContacts(text) });
     if (proj(id).own) note('client', `Новый отклик на «${proj(id).title}»`, 'project-' + id);
@@ -361,10 +377,12 @@ document.addEventListener('submit', e => {
     if (S.role === 'client') order(serv(id), picked(serv(id)));
   } else if (f.id === 'f-serv') {
     const title = $('#n-title').value.trim(), gets = $('#n-gets').value.split('\n').map(x => maskContacts(x.trim())).filter(Boolean), price = +$('#n-price').value, days = +$('#n-days').value, cat = $('#n-cat').value;
-    if (title.length < 5) return fail('#serv-e', 'Напишите название: что именно вы сделаете.', '#n-title');
-    if (!gets.length) return fail('#serv-e', 'Перечислите, что получит заказчик, хотя бы один пункт.', '#n-gets');
-    if (!(price >= 500)) return fail('#serv-e', 'Укажите цену от 500 ₽.', '#n-price');
-    if (!(days >= 1 && days <= 365)) return fail('#serv-e', 'Укажите срок от 1 до 365 дней.', '#n-days');
+    if (wrong([
+      [title.length < 5, 'Напишите название: что именно вы сделаете.', '#n-title'],
+      [!gets.length, 'Перечислите, что получит заказчик, хотя бы один пункт.', '#n-gets'],
+      [!(price >= 500), 'Укажите цену от 500 ₽.', '#n-price'],
+      [!(days >= 1 && days <= 365), 'Укажите срок от 1 до 365 дней.', '#n-days'],
+    ])) return;
     const tags = tagsIn(title + ' ' + gets.join(' '));
     S.services.unshift({ id: 'v' + uid(), dev: 'me', title: maskContacts(title), cat, price, days, gets, need: maskContacts($('#n-need').value.trim()), stack: tags.length ? tags : CATS[cat].stack, extras: [] });
     forget(); go('myservices'); say('Услуга выставлена');
@@ -375,8 +393,10 @@ document.addEventListener('submit', e => {
     forget(); redraw('msg'); if (safe !== t) say('Контакт в сообщении скрыт');
   } else if (f.id === 'f-review') {
     const t = $('#rv').value.trim();
-    if (!f.elements.rate.value) return fail('#rv-e', 'Поставьте оценку от 1 до 5.', '#rt1');
-    if (t.length < 10) return fail('#rv-e', 'Напишите пару слов о том, как прошла работа.', '#rv');
+    if (wrong([
+      [!f.elements.rate.value, 'Поставьте оценку от 1 до 5.', '#rt1'],
+      [t.length < 10, 'Напишите пару слов о том, как прошла работа.', '#rv'],
+    ])) return;
     deal(id).review = { rate: +f.elements.rate.value, text: maskContacts(t) }; forget(); redraw(); say('Отзыв появился в профиле исполнителя');
   }
 });
@@ -413,7 +433,7 @@ const paint = () => { $('#list').innerHTML = ({ services: listServices, devs: li
 document.addEventListener('input', e => {
   const t = e.target, k = t.dataset.draft;
   clearErr(t);
-  if (/^(r|n)-|^(msg|rv)$/.test(t.id)) (keep[here()] = keep[here()] || {})[t.id] = t.value;
+  if (/^(r|n)-|^(msg|rv)$/.test(t.id)) { (S.keep[here()] = S.keep[here()] || {})[t.id] = t.value; save(); }
   if (t.id === 'task') { S.task = t.value; save(); }
   if (t.id === 'hero-task' || t.id === 'quick-task') {
     S.task = t.value; $(t.id === 'hero-task' ? '#quick-task' : '#hero-task').value = t.value;
