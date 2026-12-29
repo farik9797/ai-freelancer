@@ -29,7 +29,7 @@ const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
 await document.fonts.load('600 100px Geologica', 'AI');
 
 /* Ноутбук */
-const lap = new THREE.Group(); lap.position.set(-0.35, 0, 0.2); lap.rotation.y = 0.42; scene.add(lap);
+const lap = new THREE.Group(); lap.position.set(-0.35, 0, 0.2); lap.rotation.y = 0.24; scene.add(lap);
 const metal = new THREE.MeshStandardMaterial({ color: 0x8b98a5, metalness: 0.92, roughness: 0.34 });
 const dark = new THREE.MeshStandardMaterial({ color: 0x0b1016, metalness: 0.4, roughness: 0.55 });
 const LW = 4.3, LD = 2.8;
