@@ -26,7 +26,9 @@ const asItem = s => Object.assign({}, s, { text: s.gets.join(' ') });
 const devItem = d => Object.assign({}, d, { title: d.name + ' ' + d.role, text: d.about + ' ' + d.cases.map(c => c.t).join(' '), cat: '' });
 let hide, wipe;
 const fade = () => { const l = $('#live'); if (document.hidden) { hide = setTimeout(fade, 1000); return; } l.className = 'off'; wipe = setTimeout(() => { l.textContent = ''; }, 200); };
-const say = t => { const l = $('#live'); clearTimeout(hide); clearTimeout(wipe); l.textContent = ''; l.className = 'off'; setTimeout(() => { l.textContent = t; l.className = ''; }, 50); hide = setTimeout(fade, 4500); };
+// На телефоне подсказка стоит под шапкой, а когда шапка уехала, у верхнего края
+const place = () => $('#live').style.setProperty('--live-top', Math.max(8, $('.top').getBoundingClientRect().bottom + 2) + 'px');
+const say = t => { const l = $('#live'); clearTimeout(hide); clearTimeout(wipe); l.textContent = ''; l.className = 'off'; setTimeout(() => { place(); l.textContent = t; l.className = ''; }, 50); hide = setTimeout(fade, 4500); };
 const note = (to, text, link) => S.notes.unshift({ to, text, link });
 const uid = () => Date.now().toString(36);
 const go = h => { fresh = true; if (location.hash === '#' + h) route(); else location.hash = h; };
@@ -508,5 +510,6 @@ document.addEventListener('change', e => {
   if (t.name === 'role') { S.role = t.value; if (/^(project|service|deal|tg|chat|offer|dev-)/.test(here())) redraw('role-' + S.role); else { save(); go('home'); } }
 });
 window.addEventListener('hashchange', route);
+window.addEventListener('scroll', place, { passive: true });
 draw();
 }
