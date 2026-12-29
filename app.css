@@ -164,7 +164,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .btn--line { background: transparent; border-color: var(--color-accent); color: var(--color-accent); }
 .find-link { padding: var(--space-sm); margin-left: var(--space-xs); color: var(--color-accent); }
 .hero { position: relative; background: radial-gradient(ellipse 45% 95% at 0 0, var(--color-glow), var(--color-clear)); }
-.hero img { position: absolute; top: var(--space-md); left: 50%; width: 720px; margin-left: -56px; max-width: none; }
+.hero img { position: absolute; top: var(--space-md); left: 50%; width: 720px; margin-left: -56px; max-width: none; mix-blend-mode: lighten; /* край webp темнее фона страницы */ }
 .hero__in { position: relative; padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
 .hero h1 { font-size: var(--text-hero); line-height: 1.08; margin-bottom: var(--space-md); }
 .hero h1 span { display: block; color: var(--color-accent); }
