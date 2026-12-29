@@ -122,6 +122,12 @@ const maskContacts = s => s
 
 const canTake = (project, auth) => !(auth && auth.minor) || project.minor;
 
+// Почему проект нельзя предложить этому фрилансеру; пустая строка: можно. sent: уже отправленные ему предложения
+const offerBlock = (p, d, responses, sent) => p.status !== 'open' ? 'исполнитель уже выбран'
+  : !canTake(p, d) ? 'только с 18 лет'
+  : responses.some(r => r.p === p.id && r.dev === d.id) ? 'отклик от этого фрилансера уже есть'
+  : sent.some(o => o.p === p.id && o.st === 'new') ? 'уже предложен, ждёт ответа' : '';
+
 const rating = reviews => reviews.length ? Math.round(reviews.reduce((s, r) => s + r.rate, 0) / reviews.length * 10) / 10 : null;
 
 // Заказчик резервирует этап, исполнитель сдаёт, заказчик принимает, и резерв уходит исполнителю. Возвращает новую сделку или null, если действие недоступно.
@@ -136,4 +142,4 @@ function dealStep(d, role, act) {
   return null;
 }
 
-if (typeof module !== 'undefined') module.exports = { TAGS, CATS, buildBrief, daysIn, budgetIn, match, search, maskContacts, canTake, rating, dealStep, HID };
+if (typeof module !== 'undefined') module.exports = { TAGS, CATS, buildBrief, daysIn, budgetIn, match, search, maskContacts, canTake, offerBlock, rating, dealStep, HID };

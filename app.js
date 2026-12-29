@@ -15,6 +15,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 let back = '', pend = null; // pend: заказ, который ждёт входа
 const dev = id => S.devs.find(d => d.id === id), proj = id => S.projects.find(p => p.id === id), deal = id => S.deals.find(d => d.id === id), serv = id => S.services.find(s => s.id === id);
+// Переписка до сделки: пока сообщений нет, чат с фрилансером пустой и в S.chats не лежит
+const chat = id => S.chats.find(c => c.id === id) || (dev(id) ? { id, client: 'me', dev: id, msgs: [] } : null);
+const post = (c, m) => { if (!S.chats.includes(c)) S.chats.unshift(c); c.msgs.push(m); };
+const blocked = (p, d) => offerBlock(p, d.id === 'me' && S.auth ? Object.assign({}, d, { minor: S.auth.minor }) : d, S.responses, (chat(d.id) || { msgs: [] }).msgs.map(m => m[2]).filter(Boolean));
 const revs = id => S.deals.filter(x => x.dev === id && x.review);
 /* ico объявлен ниже и вызывается уже после загрузки */
 const stars = id => { const l = revs(id), r = rating(l.map(x => x.review)); return r === null ? '<span class="quiet">Пока без отзывов</span>' : `<span class="rate">${ico('star')}<b>${r.toLocaleString('ru-RU', { minimumFractionDigits: 1 })}</b> из 5, ${pl(l.length, 'отзыв', 'отзыва', 'отзывов')}</span>`; };
@@ -45,7 +49,8 @@ const card = s => { const on = S.favs.includes(s.id); return `<li class="card">$
     <div class="card__b"><h3><a href="#service-${s.id}">${esc(s.title)}</a></h3><p class="quiet">${esc(dev(s.dev).name)}, ${dn(s.days)}</p><p class="card__p"><b>${s.extras.length ? 'от ' : ''}${rub(s.price)}</b>${short(s.dev)}</p></div></li>`; };
 const projRow = p => { const n = S.responses.filter(r => r.p === p.id).length; return `<li class="row row--p"><div><h2><a href="#project-${p.id}">${esc(p.title)}</a></h2><p>${esc(p.text)}</p><ul class="flags">${flags(p)}</ul></div>
     <p class="row__n"><b>${rub(p.budget)}</b> ${dn(p.days)}<br>${n ? pl(n, 'отклик', 'отклика', 'откликов') : 'Нет откликов'}</p>${S.role === 'dev' ? matchBox(match(dev('me').stack, p.stack)) : chips(p.stack)}</li>`; };
-const devRow = d => `<li class="row row--dev"><div class="who">${ava(d)}<div><h2><a href="#dev-${d.id}">${esc(d.name)}</a></h2><p>${esc(d.role)}</p><p>${stars(d.id)}</p></div></div><div><p>${esc(d.about)}</p>${chips(d.stack)}</div><p class="row__n"><b>${rub(d.rate)}</b> в час</p></li>`;
+const writeBtn = d => `<a class="btn btn--line" href="#chat-${d.id}" aria-label="Написать: ${esc(d.name)}">Написать</a>`;
+const devRow = d => `<li class="row row--dev"><div class="who">${ava(d)}<div><h2><a href="#dev-${d.id}">${esc(d.name)}</a></h2><p>${esc(d.role)}</p><p>${stars(d.id)}</p></div></div><div><p>${esc(d.about)}</p>${chips(d.stack)}</div><div><p class="row__n"><b>${rub(d.rate)}</b> в час</p>${S.role === 'client' ? writeBtn(d) : ''}</div></li>`;
 const opts = (list, cur) => list.map(o => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('');
 const liveCard = (t, cat) => {
   if (t.trim().length < 15) return '';
@@ -55,7 +60,7 @@ const liveCard = (t, cat) => {
 const FLOW = [['Задача', 'Описываете словами или выбираете готовую услугу.'], ['Исполнитель', 'Сравниваете отклики по стеку, кейсам и отзывам.'], ['Резерв', 'Оплата этапа ждёт на площадке, пока идёт работа.'], ['Приёмка', 'Принимаете результат, и деньги уходят исполнителю.']];
 const WHY = ['Только AI-разработчики', 'Отзывы после сделок', 'Оплата через резерв', 'Пилот перед работой'];
 const ticks = l => l.map(t => `<li>${ico('circle-check')}${t}</li>`).join('');
-const homeDev = d => `<li class="line-card dev"><div class="who">${ava(d)}<div><h3><a href="#dev-${d.id}">${esc(d.name)}</a></h3><p>${short(d.id)}</p></div></div>${chips(d.stack.slice(0, 3))}<p class="dev__r"><b>${rub(d.rate)}</b>/ч</p><a class="btn btn--line" href="#dev-${d.id}" aria-label="Профиль: ${esc(d.name)}">Профиль</a></li>`;
+const homeDev = d => `<li class="line-card dev"><div class="who">${ava(d)}<div><h3><a href="#dev-${d.id}">${esc(d.name)}</a></h3><p>${short(d.id)}</p></div></div>${chips(d.stack.slice(0, 3))}<p class="dev__r"><b>${rub(d.rate)}</b>/ч</p>${writeBtn(d)}</li>`;
 const homeProj = p => { const n = S.responses.filter(r => r.p === p.id).length; return `<li class="line-card pro"><span class="tile cat${catNo(p.cat)}">${ico(ICONS[p.cat])}</span><div><h3><a href="#project-${p.id}">${esc(p.title)}</a></h3><p class="quiet">${esc(p.cat)}</p></div><p class="dev__r"><b>${rub(p.budget)}</b><br> <span class="quiet">${dn(p.days)}</span></p>${S.role === 'dev' ? (m => `<p class="pill ${m.pct ? '' : 'pill--none'}">${m.pct}% стека</p>`)(match(dev('me').stack, p.stack)) : `<p class="pill ${n ? '' : 'pill--new'}">${n ? pl(n, 'отклик', 'отклика', 'откликов') : 'Ждёт откликов'}</p>`}</li>`; };
 const viewHome = () => {
   const open = S.projects.filter(p => p.status === 'open'), cl = S.role === 'client', me = dev('me');
@@ -201,7 +206,7 @@ const viewProject = id => {
   else if (!p.own) tail = '<p class="quiet">Это задача другого заказчика. Чтобы откликнуться, переключитесь на разработчика.</p>';
   else if (!rs.length) {
     const top = S.devs.filter(d => d.id !== 'me' && (p.minor || !d.minor)).map(d => ({ d, m: match(d.stack, p.stack) })).filter(x => x.m.pct).sort((a, b) => b.m.pct - a.m.pct).slice(0, 3);
-    tail = `<section><h2>Откликов пока нет</h2><p class="quiet">${top.length ? 'Ближе всего по стеку эти разработчики.' : 'Разработчиков с таким стеком в базе нет.'} Чтобы пройти путь дальше, переключитесь на разработчика и откликнитесь сами.</p><ul class="rows">${top.map(x => `<li class="row row--d"><div><h3><a href="#dev-${x.d.id}">${esc(x.d.name)}</a></h3><p>${esc(x.d.about)}</p></div>${matchBox(x.m)}</li>`).join('')}</ul></section>`;
+    tail = `<section><h2>Откликов пока нет</h2><p class="quiet">${top.length ? 'Ближе всего по стеку эти разработчики.' : 'Разработчиков с таким стеком в базе нет.'} ${top.length ? 'Предложите им проект или дождитесь откликов.' : 'Дождитесь откликов.'} Откликнуться самому можно, переключившись на разработчика.</p><ul class="rows">${top.map(x => `<li class="row row--d"><div><h3><a href="#dev-${x.d.id}">${esc(x.d.name)}</a></h3><p>${esc(x.d.about)}</p><a class="btn" href="#offer-${x.d.id}" aria-label="Предложить проект: ${esc(x.d.name)}">Предложить проект</a></div>${matchBox(x.m)}</li>`).join('')}</ul></section>`;
   } else tail = `<section><h2>${pl(rs.length, 'отклик', 'отклика', 'откликов')}</h2><ul class="rows">${rs.map(x => `<li class="row row--p"><div><div class="who">${ava(x.d)}<div><h3><a href="#dev-${x.d.id}">${esc(x.d.name)}</a></h3><p>${stars(x.d.id)}</p></div></div><p>${esc(x.r.text)}</p>
       <p class="case"><b>Кейс:</b> ${esc(x.d.cases[0].t)}, ${dn(x.d.cases[0].days)}. ${esc(x.d.cases[0].r)}</p>${p.status === 'open' ? `<button class="btn" type="button" data-act="hire" data-id="${x.r.id}">Выбрать исполнителем</button>` : ''}</div>
       <p class="row__n"><b>${rub(x.r.price)}</b> ${dn(x.r.days)}</p>${matchBox(x.m)}</li>`).join('')}</ul></section>`;
@@ -222,6 +227,7 @@ const viewDev = id => {
   if (!d) return lost();
   const rev = revs(id), sv = S.services.filter(x => x.dev === id), mine = id === 'me' && S.role === 'dev';
   return `<div class="who who--big">${ava(d)}<h1>${esc(d.name)}</h1></div><ul class="line"><li>${esc(d.role)}</li><li>${rub(d.rate)} в час</li><li>${stars(id)}</li></ul><p class="body">${esc(d.about)}</p>
+  ${S.role === 'client' ? `<p class="bar"><a class="btn btn--main" href="#offer-${id}">Предложить проект</a><a class="btn btn--line" href="#chat-${id}">Написать</a></p>` : ''}
   ${mine ? `<form class="tray"><fieldset class="tags"><legend>Чем владею</legend>${Object.keys(TAGS).map((t, i) => `<label class="chk"><input type="checkbox" id="t${i}" data-mytag="${t}" ${d.stack.includes(t) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset></form>` : chips(d.stack)}
   ${sv.length ? `<section><h2>Услуги</h2><ul class="cards">${sv.map(card).join('')}</ul></section>` : ''}
   <section><h2>Кейсы</h2><ul class="rows">${d.cases.map(c => `<li class="row row--p"><div><h3>${esc(c.t)}</h3><p>${esc(c.r)}</p></div><p class="row__n"><b>${dn(c.days)}</b> срок</p>${chips(c.stack)}</li>`).join('')}</ul></section>
@@ -231,9 +237,41 @@ const viewDev = id => {
 /* Сделки */
 const status = d => d.closed ? (d.stopped ? 'Остановлена после пилота' : 'Закрыта') : !d.funded ? `«${d.stages[d.stage]}» ждёт резерва` : d.submitted ? `«${d.stages[d.stage]}» на приёмке` : `«${d.stages[d.stage]}» в работе`;
 const other = (d, r) => r === 'client' ? dev(d.dev).name : d.client === 'me' ? 'Демо-заказчик' : d.client;
+// Лента и поле сообщения, общие для сделки и переписки до неё
+const talk = (c, r, kind) => `<ul id="msgs" tabindex="0" aria-label="Сообщения">${c.msgs.map((m, i) => `<li class="${m[0] === r ? 'my' : ''}"><span class="visually-hidden">${m[0] === r ? 'Вы' : 'Собеседник'}: </span>${esc(m[1])}${m[2] ? offerCard(c, m[2], i, r) : ''}</li>`).join('')}</ul>
+    <form id="f-msg" data-kind="${kind}" data-id="${c.id}"><label class="visually-hidden" for="msg">Сообщение</label><input id="msg" autocomplete="off" maxlength="2000" placeholder="Сообщение"><button class="btn" type="submit">Отправить</button></form>
+    <p class="quiet">Телефоны, почта и ники в сообщениях скрываются.</p>`;
+const offerCard = (c, o, i, r) => {
+  const p = proj(o.p), open = p.status === 'open', b = (a, t, main) => `<button class="btn ${main ? 'btn--main' : ''}" type="button" data-act="answer" data-id="${c.id}" data-i="${i}" data-s="${a}">${t}</button>`;
+  const res = S.responses.find(x => x.p === o.p && x.dev === c.dev);
+  const st = o.st === 'no' ? 'Фрилансер отказался' : !open ? 'Исполнитель уже выбран' : o.st === 'yes' ? 'Фрилансер согласен' : r === 'client' ? 'Ждёт ответа фрилансера' : '';
+  return `<div class="offer"><h3><a href="#project-${p.id}">${esc(p.title)}</a></h3><p>${rub(o.price)}, ${dn(o.days)}</p>${st ? `<p class="quiet">${st}</p>` : ''}
+    ${open && o.st === 'new' && r === 'dev' ? `<div class="bar">${b('yes', 'Согласиться', 1)}${b('no', 'Отказаться')}</div>` : ''}${open && o.st === 'yes' && res && r === 'client' ? `<button class="btn btn--main" type="button" data-act="hire" data-id="${res.id}">Начать сделку</button>` : ''}</div>`;
+};
+const needLogin = t => `<section class="brief"><p>${t}</p><button class="btn btn--main" type="button" data-act="login">Войти через Telegram</button></section>`;
+const viewChat = id => {
+  const c = chat(id), r = S.role; if (!c) return lost();
+  const d = dev(c.dev), cl = r === 'client';
+  return `<a class="back" href="#deals">Сделки и переписка</a><h1>${esc(other(c, r))}</h1><div class="two two--deal"><section class="chat"><h2>Переписка</h2>
+    ${!S.auth ? (c.msgs.length ? `<p class="quiet">${pl(c.msgs.length, 'сообщение', 'сообщения', 'сообщений')} в переписке.</p>` : '') + needLogin('Чтобы читать и писать сообщения, войдите.') : `${c.msgs.length ? '' : `<p class="quiet">${cl ? 'Спросите об опыте, сроках или цене. Договориться об оплате можно только через сделку.' : 'Заказчик ещё ничего не написал.'}</p>`}${talk(c, r, 'chat')}`}</section>
+  <aside class="act">${cl ? `<div class="who">${ava(d)}<div><h2><a href="#dev-${d.id}">${esc(d.name)}</a></h2><p>${stars(d.id)}</p></div></div><p>${esc(d.role)}, ${rub(d.rate)} в час</p>${c.client === 'me' ? `<a class="btn btn--main" href="#offer-${d.id}">Предложить проект</a>` : ''}` : '<h2>Заказчик</h2><p>Предложенный проект появится в переписке. Согласие ещё не сделка: её начинает заказчик.</p>'}
+    <p class="notice">В прототипе за собеседника отвечаете вы: переключите роль наверху.</p></aside></div>`;
+};
+const viewOffer = id => {
+  const d = dev(id); if (!d) return lost();
+  const head = `<a class="back" href="#dev-${id}">${esc(d.name)}</a><h1>Предложить проект</h1>`, make = '<a class="btn" href="#new">Описать задачу</a>';
+  if (S.role !== 'client') return head + empty('Проект предлагает заказчик.', '<p>Переключитесь на заказчика наверху.</p>');
+  if (!S.auth) return head + needLogin('Чтобы предложить проект, войдите.');
+  const l = S.projects.filter(p => p.own).map(p => ({ p, no: blocked(p, d) })), first = l.find(x => !x.no);
+  if (!first) return head + empty(l.length ? 'Подходящих задач нет.' : 'У вас пока нет задач.', `${l.length ? `<ul class="notes">${l.map(x => `<li>«${esc(x.p.title)}»: ${x.no}</li>`).join('')}</ul>` : ''}<p>Опубликуйте новую задачу, потом вернитесь к фрилансеру.</p>${make}`);
+  return `${head}<form class="brief" id="f-offer" data-id="${id}" novalidate><fieldset><legend>Какой проект</legend>${l.map(x => `<label class="chk"><input type="radio" name="p" id="op-${x.p.id}" value="${x.p.id}" ${x === first ? 'checked' : ''} ${x.no ? 'disabled' : ''}><span>${esc(x.p.title)}<small>${rub(x.p.budget)}, ${dn(x.p.days)}${x.no ? '. Нельзя: ' + x.no : ''}</small></span></label>`).join('')}</fieldset>
+    <div><label for="r-offer">Сообщение <span class="opt">необязательно</span></label><textarea id="r-offer" rows="3" maxlength="2000"></textarea></div>
+    <button class="btn btn--main" type="submit">Отправить предложение</button><p class="quiet">Фрилансер увидит бюджет и срок из задачи. Согласие придёт в переписку.</p></form>`;
+};
 const viewDeals = () => {
-  const l = S.deals.filter(d => d[S.role] === 'me'), n = S.notes.filter(x => x.to === S.role).slice(0, 6);
+  const l = S.deals.filter(d => d[S.role] === 'me'), n = S.notes.filter(x => x.to === S.role).slice(0, 6), t = S.chats.filter(c => c[S.role] === 'me');
   return `<h1>Сделки</h1>${l.length ? `<ul class="rows">${l.map(d => `<li class="row"><div><h2><a href="#deal-${d.id}">${esc(d.title)}</a></h2><p class="quiet">${esc(other(d, S.role))}</p></div><p>${esc(status(d))}</p><p class="row__n"><b>${rub(d.price)}</b></p></li>`).join('')}</ul>` : empty('Сделок пока нет.', `<p>Сделка появится, когда заказчик выберет отклик или закажет услугу.</p><a class="btn" href="#${S.role === 'client' ? 'services' : 'projects'}">${S.role === 'client' ? 'Выбрать услугу' : 'Найти проект'}</a>`)}
+  <section><h2>Переписка до сделки</h2>${t.length ? `<ul class="rows">${t.map(c => { const m = c.msgs[c.msgs.length - 1]; return `<li class="row row--c"><h3><a href="#chat-${c.id}">${esc(other(c, S.role))}</a></h3><p class="quiet">${m[0] === S.role ? 'Вы: ' : ''}${esc(m[2] ? 'Предложение: ' + proj(m[2].p).title : m[1])}</p></li>`; }).join('')}</ul>` : `<p class="quiet">${S.role === 'client' ? 'Напишите фрилансеру из каталога, и переписка появится здесь.' : 'Когда заказчик напишет вам, переписка появится здесь.'}</p>`}</section>
   <section><h2>Что пришлёт бот в Telegram</h2>${n.length ? `<ul class="notes">${n.map(x => `<li><a href="#${x.link}">${esc(x.text)}</a></li>`).join('')}</ul>` : '<p class="quiet">Новых уведомлений нет.</p>'}</section>`;
 };
 const viewDeal = (id, tg) => {
@@ -252,9 +290,7 @@ const viewDeal = (id, tg) => {
   else act = '<p>Сделка закрыта. Заказчик может оставить отзыв.</p>';
   return `${tg ? `<a class="back" href="#deal-${id}">Вернуться на сайт</a>` : '<a class="back" href="#deals">Все сделки</a>'}<h1>${esc(d.title)}</h1>
   <ol class="steps">${d.stages.map((s, i) => { const done = i < d.stage || (d.closed && i === d.stage), now = !d.closed && i === d.stage; return `<li class="${done ? 'done' : now ? 'now' : ''}" ${now ? 'aria-current="step"' : ''}><b>${s}</b> ${done ? 'принят' : now ? (!d.funded ? 'ждёт резерва' : d.submitted ? 'на приёмке' : 'в работе') : d.stopped ? 'не начинали' : 'впереди'}${s === 'Пилот' ? ', ' + rub(d.pilot) : ', ' + rub(d.price - d.pilot)}</li>`; }).join('')}</ol>
-  <div class="two two--deal"><section class="chat"><h2>${esc(other(d, r))}</h2><ul id="msgs" tabindex="0" aria-label="Сообщения">${d.msgs.map(m => `<li class="${m[0] === r ? 'my' : ''}"><span class="visually-hidden">${m[0] === r ? 'Вы' : 'Собеседник'}: </span>${esc(m[1])}</li>`).join('')}</ul>
-    <form id="f-msg" data-id="${id}"><label class="visually-hidden" for="msg">Сообщение</label><input id="msg" autocomplete="off" maxlength="2000" placeholder="Сообщение"><button class="btn" type="submit">Отправить</button></form>
-    <p class="quiet">Телефоны, почта и ники в сообщениях скрываются.</p></section>
+  <div class="two two--deal"><section class="chat"><h2>${esc(other(d, r))}</h2>${talk(d, r, 'deal')}</section>
   <aside class="act"><h2>${esc(status(d))}</h2>${act}<p class="notice">Деньги в прототипе условные. Резерв держит площадка, пока заказчик не примет этап.</p>${tg ? '' : `<a href="#tg-${id}">Показать как Mini App в Telegram</a>`}</aside></div>`;
 };
 
@@ -267,14 +303,14 @@ const lost = () => `<h1>Такой страницы нет</h1>${empty('Возм
 /* Маршруты: только простые #имена, чтобы ссылки работали и внутри артефакта */
 const NAV = { client: [['services', 'Услуги'], ['devs', 'Фрилансеры'], ['projects', 'Проекты'], ['mine', 'Мои задачи'], ['deals', 'Сделки']], dev: [['projects', 'Проекты'], ['services', 'Услуги'], ['myservices', 'Мои услуги'], ['deals', 'Сделки'], ['dev-me', 'Профиль']] };
 const FRONT = [['services', 'Услуги'], ['devs', 'Фрилансеры'], ['projects', 'Проекты'], ['how', 'Как это работает']]; // шапка главной для гостя
-const PARENT = { project: 'projects', service: 'services', deal: 'deals', dev: 'devs', tg: 'deals', new: 'mine', addservice: 'myservices' };
+const PARENT = { project: 'projects', service: 'services', deal: 'deals', dev: 'devs', tg: 'deals', chat: 'deals', offer: 'devs', new: 'mine', addservice: 'myservices' };
 const here = () => { const h = location.hash.slice(1); return !h || h === 'home' || h === 'main' ? 'home' : h; };
 let shown = '', fresh = false; // fresh: переход по ссылке, а не кнопкой «Назад»
 const pos = {}; // прокрутка экранов
 const forget = () => { delete S.keep[here()]; };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const draw = () => {
-  const h = here(), m = h.match(/^(project|service|deal|dev|tg)-(.+)$/);
+  const h = here(), m = h.match(/^(project|service|deal|dev|tg|chat|offer)-(.+)$/);
   let top = PARENT[m ? m[1] : h];
   if (m && m[1] === 'project' && S.role === 'client' && (proj(m[2]) || {}).own) top = 'mine';
   if (m && m[1] === 'service' && S.role === 'dev' && (serv(m[2]) || {}).dev === 'me') top = 'myservices';
@@ -289,7 +325,7 @@ const draw = () => {
   $('#role-' + S.role).checked = true;
   $('#acc').textContent = S.auth ? 'Аккаунт' : 'Войти'; $('#reg').hidden = !front;
   const plain = { home: viewHome, how: viewHow, services: viewServices, myservices: viewMyServices, addservice: viewAddService, new: viewNew, mine: viewMine, projects: viewProjects, devs: viewDevs, deals: viewDeals, login: viewLogin };
-  main.innerHTML = m ? { project: viewProject, service: viewService, deal: viewDeal, dev: viewDev, tg: i => viewDeal(i, true) }[m[1]](m[2]) : (plain[h] || lost)();
+  main.innerHTML = m ? { project: viewProject, service: viewService, deal: viewDeal, dev: viewDev, chat: viewChat, offer: viewOffer, tg: i => viewDeal(i, true) }[m[1]](m[2]) : (plain[h] || lost)();
   const ms = $('#msgs'); if (ms) ms.scrollTop = ms.scrollHeight;
   document.title = main.querySelector('h1').textContent + ' | AI Freelancer';
   const saved = S.keep[h] || {}; Object.keys(saved).forEach(i => { const e = document.getElementById(i); if (e) e.value = saved[i]; });
@@ -388,9 +424,15 @@ document.addEventListener('submit', e => {
     forget(); go('myservices'); say('Услуга выставлена');
   } else if (f.id === 'f-msg') {
     const t = $('#msg').value.trim(); if (!t) return;
-    const safe = maskContacts(t), d = deal(id);
-    d.msgs.push([S.role, safe]); note(S.role === 'client' ? 'dev' : 'client', `Сообщение по сделке «${d.title}»`, 'deal-' + id);
+    const safe = maskContacts(t), to = S.role === 'client' ? 'dev' : 'client';
+    if (f.dataset.kind === 'chat') { if (needAuth()) return; const c = chat(id); post(c, [S.role, safe]); note(to, `${other(c, to)}: новое сообщение`, 'chat-' + id); }
+    else { const d = deal(id); d.msgs.push([S.role, safe]); note(to, `Сообщение по сделке «${d.title}»`, 'deal-' + id); }
     forget(); redraw('msg'); if (safe !== t) say('Контакт в сообщении скрыт');
+  } else if (f.id === 'f-offer') {
+    if (needAuth()) return;
+    const d = dev(id), p = proj(f.elements.p.value); if (!p || !p.own || blocked(p, d)) return redraw();
+    post(chat(id), ['client', maskContacts($('#r-offer').value.trim()) || 'Предлагаю проект. Посмотрите, пожалуйста.', { p: p.id, price: p.budget, days: p.days, st: 'new' }]);
+    note('dev', `Вам предлагают проект «${p.title}»`, 'chat-' + id); forget(); go('chat-' + id); say('Предложение отправлено');
   } else if (f.id === 'f-review') {
     const t = $('#rv').value.trim();
     if (wrong([
@@ -415,11 +457,20 @@ document.addEventListener('click', e => {
   if (a === 'login') needAuth();
   if (a === 'logout') { S.auth = null; redraw(); }
   if (a === 'reset') { S = clone(SEED); back = ''; save(); go('home'); say('Исходные данные возвращены'); }
+  if (a === 'answer') {
+    if (needAuth()) return;
+    const c = chat(id), o = c.msgs[b.dataset.i][2], p = proj(o.p), d = dev(c.dev), yes = b.dataset.s === 'yes'; if (o.st !== 'new') return;
+    o.st = 'no'; const no = yes ? blocked(p, d) : ''; // на время проверки само предложение не считается отправленным
+    if (no) { o.st = 'new'; say('Согласиться нельзя: ' + no); return; }
+    const text = yes ? 'Беру проект на ваших условиях.' : 'Спасибо, сейчас взять не могу.';
+    if (yes) { o.st = 'yes'; S.responses.push({ id: 'r' + uid(), p: p.id, dev: d.id, price: o.price, days: o.days, text }); }
+    post(c, ['dev', text]); note('client', `${d.name}: ${yes ? 'согласие' : 'отказ'} по проекту «${p.title}»`, 'chat-' + id); redraw('msg'); say(yes ? 'Вы согласились на проект' : 'Вы отказались от проекта');
+  }
   if (a === 'hire') {
     if (needAuth()) return;
     const r = S.responses.find(x => x.id === id), p = proj(r.p), pilot = Math.min(p.pilot, r.price);
     p.status = 'taken';
-    const n = { id: 'n' + uid(), title: p.title, client: 'me', dev: r.dev, price: r.price, pilot, stages: pilot ? ['Пилот', 'Основная работа'] : ['Основная работа'], stage: 0, submitted: false, funded: false, closed: false, review: null, msgs: [['dev', r.text]] };
+    const n = { id: 'n' + uid(), title: p.title, client: p.own ? 'me' : p.client, dev: r.dev, price: r.price, pilot, stages: pilot ? ['Пилот', 'Основная работа'] : ['Основная работа'], stage: 0, submitted: false, funded: false, closed: false, review: null, msgs: [['dev', r.text]] };
     S.deals.unshift(n); note('dev', `Вас выбрали на проект «${p.title}»`, 'deal-' + n.id); go('deal-' + n.id);
   }
   if (a === 'step') {
@@ -454,7 +505,7 @@ document.addEventListener('change', e => {
   if (t.dataset.f) { S[t.dataset.f] = t.type === 'checkbox' ? t.checked : t.value; paint(); }
   if (t.dataset.extra) { const x = picked(serv($('#f-order').dataset.id)); $('#o-price').textContent = rub(x.price); $('#o-days').textContent = dn(x.days); }
   if (t.dataset.mytag) { const me = dev('me'), x = t.dataset.mytag; me.stack = me.stack.filter(y => y !== x).concat(t.checked ? x : []); save(); }
-  if (t.name === 'role') { S.role = t.value; if (/^(project|service|deal|tg|dev-)/.test(here())) redraw('role-' + S.role); else { save(); go('home'); } }
+  if (t.name === 'role') { S.role = t.value; if (/^(project|service|deal|tg|chat|offer|dev-)/.test(here())) redraw('role-' + S.role); else { save(); go('home'); } }
 });
 window.addEventListener('hashchange', route);
 draw();

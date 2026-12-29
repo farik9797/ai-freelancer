@@ -126,6 +126,11 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 #msgs li { width: -moz-fit-content; width: fit-content; max-width: 80%; margin-bottom: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-input); background: var(--color-surface); overflow-wrap: break-word; }
 #msgs li { background: var(--color-paper-2); }
 #msgs .my { margin-left: auto; background: var(--color-accent-soft); }
+.offer { margin-top: var(--space-xs); padding: var(--space-sm); border: 1px solid var(--color-accent); border-radius: var(--radius-input); background: var(--color-surface); }
+.offer .bar, .offer > .btn { margin-top: var(--space-xs); }
+.bar + .chips { margin-top: var(--space-sm); }
+.row--c { grid-template-columns: 208px minmax(0, 1fr); padding: var(--space-md) 0; }
+.chk input:disabled + span { color: var(--color-muted); }
 #f-msg { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-gap: var(--space-xs); gap: var(--space-xs); margin: var(--space-sm) 0; }
 .act > * { margin-bottom: var(--space-md); }
 .act > .btn { display: block; width: 100%; text-align: center; white-space: normal; margin-bottom: var(--space-sm); }
@@ -343,13 +348,14 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   .row--p > :nth-child(3) { grid-column: 1 / -1; }
 }
 @media (max-width: 40rem) {
+  #head-role { order: 8; flex: 0 0 100%; }
   main { padding-top: var(--space-lg); }
   h1 { font-size: var(--text-2xl); }
   .tray, .brief { padding: var(--space-md); }
   #role { order: 8; flex: 0 0 100%; margin-top: var(--space-xs); }
   #role label { width: 50%; text-align: center; }
   .logo { font-size: var(--text-md); margin-right: var(--space-xs); }
-  .filters, .marks, .row, .row--p, .fld, .foot__in, .cards, .find, .dev, .bigform { grid-template-columns: minmax(0, 1fr); }
+  .filters, .marks, .row, .row--p, .row--c, .fld, .foot__in, .cards, .find, .dev, .bigform { grid-template-columns: minmax(0, 1fr); }
   .fld .src { padding-top: 0; }
   .fld > .err { grid-column: auto; }
   .row__n b { display: inline; }

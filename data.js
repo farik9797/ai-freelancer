@@ -44,6 +44,10 @@ const SEED = {
     { id: 'r2', p: 'p1', dev: 'misha', price: 38000, days: 18, text: 'Сделаю бота и напоминания. С платежами ещё не работал, скажу об этом сразу.' },
     { id: 'r3', p: 'p1', dev: 'timur', price: 55000, days: 14, text: 'Хорошо знаю таблицы и напоминания. Предложу связать запись с вашей CRM.' },
   ],
+  // Переписка до сделки. Чат демо-заказчика с фрилансером имеет id фрилансера. Третий элемент сообщения: предложение проекта, st new, yes или no
+  chats: [
+    { id: 'c1', client: 'Сервисный центр', dev: 'me', msgs: [['client', 'Здравствуйте! Видели у вас бота для пекарни. Нужен похожий, только со статусом ремонта.'], ['client', 'Посмотрите, пожалуйста, проект.', { p: 'p7', price: 150000, days: 35, st: 'new' }]] },
+  ],
   deals: [
     { id: 'd1', title: 'Каталог букетов в Telegram', client: 'me', dev: 'lena', price: 70000, pilot: 10000, stages: ['Пилот', 'Основная работа'], stage: 0, submitted: true, funded: true, closed: false, review: null,
       msgs: [['dev', 'Пилот готов: каталог из двенадцати букетов, фильтр по цене. Посмотрите на телефоне.'], ['client', 'Открыла, работает быстро. Проверю фильтр вечером.']] },
@@ -59,5 +63,5 @@ const SEED = {
     { id: 'z5', title: 'Поиск по договорам', client: 'Юридическая фирма', dev: 'olga', price: 0, pilot: 0, stages: ['Работа'], stage: 0, submitted: false, funded: false, closed: true, msgs: [], review: { rate: 5, text: 'Сначала показала на десяти документах, потом загрузила всё.' } },
     { id: 'z6', title: 'Бот для пекарни', client: 'Пекарня', dev: 'me', price: 0, pilot: 0, stages: ['Работа'], stage: 0, submitted: false, funded: false, closed: true, msgs: [], review: { rate: 4, text: 'Работает. Инструкцию попросили дописать.' } },
   ],
-  notes: [{ to: 'client', text: 'Лена К. сдала этап «Пилот»', link: 'deal-d1' }, { to: 'client', text: 'Три отклика на «Бот записи для студии растяжки»', link: 'project-p1' }],
+  notes: [{ to: 'dev', text: 'Сервисный центр предлагает проект «Кабинет клиента со статусом ремонта»', link: 'chat-c1' }, { to: 'client', text: 'Лена К. сдала этап «Пилот»', link: 'deal-d1' }, { to: 'client', text: 'Три отклика на «Бот записи для студии растяжки»', link: 'project-p1' }],
 };

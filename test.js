@@ -14,6 +14,10 @@ a.equal(L.search('хочу делать ботов', ps)[0].title, 'Бот'); a.
 for (const s of ['@ivan_dev', '+7 900 123-45-67', '8 (900) 123-45-67', 'a.b@mail.ru', 'https://t.me/ivan']) a.equal(L.maskContacts('пиши ' + s).trim(), 'пиши ' + L.HID, s);
 for (const s of ['бюджет 60 000 и 80 000', 'ставлю @tanstack/query', 'к 12.01.2027']) a.equal(L.maskContacts(s), s);
 a.equal(L.canTake({ minor: false }, { minor: true }), false); a.equal(L.canTake({ minor: false }, null), true);
+const op = { id: 'p', status: 'open', minor: false }, od = { id: 'x', minor: false };
+a.equal(L.offerBlock(op, od, [], []), ''); a.ok(L.offerBlock(op, { id: 'x', minor: true }, [], [])); a.ok(L.offerBlock(Object.assign({}, op, { status: 'taken' }), od, [], []));
+a.ok(L.offerBlock(op, od, [{ p: 'p', dev: 'x' }], [])); a.equal(L.offerBlock(op, od, [{ p: 'p', dev: 'y' }], []), '');
+a.ok(L.offerBlock(op, od, [], [{ p: 'p', st: 'new' }])); a.equal(L.offerBlock(op, od, [], [{ p: 'p', st: 'no' }]), ''); // после отказа можно предложить снова
 let d = { stages: ['Пилот', 'Работа'], stage: 0, submitted: false, closed: false };
 a.equal(L.dealStep(d, 'client', 'accept'), null); a.equal(L.dealStep(d, 'client', 'submit'), null);
 a.equal(L.dealStep(d, 'dev', 'submit'), null); // без резерва сдавать нечего
